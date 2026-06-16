@@ -202,6 +202,58 @@
     .export-btn { padding: 12px 24px; font-size: 0.9375rem; gap: 8px; margin: 0 auto; display: inline-flex; }
     .export-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .export-hint { margin-top: 12px; font-size: 0.8125rem; color: var(--gray-500); font-style: italic; }
+
+    /* ===== LANDING PAGE STYLES ===== */
+    .landing-page { max-width: 1200px; margin: 0 auto; padding: 48px 32px 80px; }
+    .landing-hero { text-align: center; margin-bottom: 64px; padding: 48px 0; background: linear-gradient(135deg, var(--gray-50) 0%, var(--white) 100%); border-radius: 16px; }
+    .landing-hero h1 { font-size: 2.5rem; margin-bottom: 16px; letter-spacing: -0.03em; }
+    .landing-hero-subtitle { color: var(--gray-600); font-size: 1.125rem; max-width: 600px; margin: 0 auto 32px; line-height: 1.7; }
+    .landing-hero-stats { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; }
+    .landing-stat { text-align: center; }
+    .landing-stat-value { font-size: 2rem; font-weight: 700; color: var(--black); }
+    .landing-stat-label { color: var(--gray-500); font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+    .landing-cta { margin-top: 32px; }
+    .landing-cta .btn { padding: 12px 32px; font-size: 1rem; }
+
+    .landing-section-title { font-size: 1.5rem; margin-bottom: 32px; display: flex; align-items: center; gap: 12px; }
+    .landing-section-title svg { color: var(--gray-400); }
+    .landing-chapters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+    .landing-chapter-card {
+      border: 1px solid var(--gray-200); border-radius: 12px; padding: 24px; transition: all var(--transition);
+      background: var(--white); cursor: pointer; text-decoration: none; color: inherit; display: block;
+    }
+    .landing-chapter-card:hover { border-color: var(--gray-400); box-shadow: 0 4px 20px rgba(0,0,0,0.08); transform: translateY(-2px); }
+    .chapter-card-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px; }
+    .chapter-card-number { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-400); font-weight: 600; }
+    .difficulty-badge {
+      font-size: 0.6875rem; padding: 4px 10px; border-radius: 100px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .difficulty-beginner { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .difficulty-intermediate { background: #fef9c3; color: #854d0e; border: 1px solid #fef08a; }
+    .difficulty-advanced { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .chapter-card-title { font-size: 1.125rem; font-weight: 600; margin-bottom: 12px; color: var(--black); }
+    .chapter-card-description { color: var(--gray-600); font-size: 0.875rem; line-height: 1.6; margin-bottom: 16px; }
+    .chapter-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .chapter-card-tag { font-family: var(--font-mono); font-size: 0.6875rem; background: var(--gray-100); border: 1px solid var(--gray-200); color: var(--gray-600); padding: 3px 8px; border-radius: 4px; }
+    .chapter-card-progress { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--gray-100); }
+    .progress-bar { flex: 1; height: 6px; background: var(--gray-100); border-radius: 100px; overflow: hidden; margin-right: 12px; }
+    .progress-fill { height: 100%; background: var(--black); border-radius: 100px; transition: width 0.3s ease; }
+    .progress-text { font-size: 0.75rem; color: var(--gray-500); font-weight: 500; }
+    .chapter-card-arrow { color: var(--gray-400); transition: color var(--transition); }
+    .landing-chapter-card:hover .chapter-card-arrow { color: var(--black); }
+
+    .landing-resources { margin-top: 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .landing-resource-card {
+      border: 1px solid var(--gray-200); border-radius: 12px; padding: 20px; transition: all var(--transition);
+      background: var(--white); text-decoration: none; color: inherit; display: block;
+    }
+    .landing-resource-card:hover { border-color: var(--gray-400); background: var(--gray-50); }
+    .resource-card-icon { width: 40px; height: 40px; background: var(--gray-100); border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--gray-600); }
+    .landing-resource-card:hover .resource-card-icon { color: var(--black); background: var(--gray-200); }
+    .resource-card-title { font-size: 0.9375rem; font-weight: 600; margin-bottom: 8px; }
+    .resource-card-description { color: var(--gray-600); font-size: 0.8125rem; line-height: 1.5; }
+
     @media (width <= 900px) {
       .app-layout { grid-template-columns: 1fr; }
       .sidebar { z-index: 90; background: var(--white); width: 280px; display: none; position: fixed; top: 52px; bottom: 0; left: 0; box-shadow: 4px 0 16px rgba(0,0,0,0.1); }
@@ -599,6 +651,25 @@ theorem ex : ∃ n : Nat, n > 0 := by
   decide` }
     ]
 
+    // ===== CHAPTER METADATA FOR LANDING PAGE =====
+    const chapterDescriptions = {
+      'introduction': 'Get started with Lean 4 basics. Learn what Lean 4 is, understand proofs as code, and write your first proof.',
+      'direct-proof': 'Master the fundamentals of direct proof. Learn essential tactics like intro, apply, and exact.',
+      'rewrite-tactics': 'Transform your goals using the powerful rw (rewrite) tactic and simplification strategies.',
+      'induction': 'Prove properties of natural numbers using mathematical induction, a classic proof technique.',
+      'contradiction': 'Learn proof by contradiction and related tactics like by_cases and push_neg.',
+      'ai-proofs': 'Explore the cutting edge of AI-assisted theorem proving and its integration with Lean 4.'
+    }
+
+    const chapterDifficulties = {
+      'introduction': 'beginner',
+      'direct-proof': 'beginner',
+      'rewrite-tactics': 'beginner',
+      'induction': 'intermediate',
+      'contradiction': 'intermediate',
+      'ai-proofs': 'advanced'
+    }
+
     // ===== SIMPLE HASH ROUTER =====
     const RouterContext = createContext()
 
@@ -606,14 +677,14 @@ theorem ex : ∃ n : Nat, n > 0 := by
       const parseHash = () => {
         const h = window.location.hash.replace(/^#/, '')
         const parts = h.split('#')
-        return { path: (parts[0] || '').replace(/^\//, '') || 'introduction', section: parts[1] || null }
+        return { path: (parts[0] || '').replace(/^\//, '') || 'home', section: parts[1] || null }
       }
       const [route, setRoute] = useState(parseHash)
 
       useEffect(() => {
         // Set initial hash if empty
         if (!window.location.hash || window.location.hash === '#') {
-          window.location.hash = '#/introduction'
+          window.location.hash = '#/home'
         }
         const onHashChange = () => setRoute(parseHash())
         window.addEventListener('hashchange', onHashChange)
@@ -925,6 +996,26 @@ theorem ex : ∃ n : Nat, n > 0 := by
       )
     }
 
+    // ===== LANDINGPAGE COMPONENT =====
+    function LandingPage() {
+      return (
+        <div className="landing-page">
+          <div className="landing-hero">
+            <h1>LeanProof Tutorial</h1>
+            <p className="landing-hero-subtitle">
+              Master Lean 4 theorem proving through interactive tutorials, hands-on exercises, and AI-assisted learning.
+              Build verified software and mathematical proofs with confidence.
+            </p>
+            <div className="landing-cta">
+              <a href="#/introduction" className="btn btn-primary">
+                <Icon name="book" size={16} /> Start Learning
+              </a>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
     // ===== GLOSSARYPAGE COMPONENT =====
     function GlossaryPage() {
       return (
@@ -1035,9 +1126,12 @@ theorem ex : ∃ n : Nat, n > 0 := by
                 <button className="menu-toggle" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Toggle navigation">
                   {sidebarOpen ? <Icon name="x" size={20} /> : <Icon name="menu" size={20} />}
                 </button>
-                <a href="#/introduction" className="logo">LeanProof</a>
+                <a href="#/home" className="logo">LeanProof</a>
               </div>
               <nav className="header-chapters">
+                <NavLink to="home">
+                  <Icon name="menu" size={14} /> Home
+                </NavLink>
                 {chaptersData.map(ch => (
                   <NavLink key={ch.id} to={ch.id}>{ch.number}. {ch.title}</NavLink>
                 ))}
@@ -1052,6 +1146,9 @@ theorem ex : ∃ n : Nat, n > 0 := by
 
           <aside className={'sidebar' + (sidebarOpen ? ' open' : '')}>
             <div className="sidebar-inner">
+              <div className="sidebar-chapter">
+                <a href="#/home" className={'sidebar-chapter-title' + (path === 'home' ? ' current' : '')}>Home</a>
+              </div>
               {chaptersData.map(chapter => (
                 <div key={chapter.id} className="sidebar-chapter">
                   <div className="sidebar-chapter-title">{chapter.number}. {chapter.title}</div>
@@ -1074,7 +1171,7 @@ theorem ex : ∃ n : Nat, n > 0 := by
           </aside>
 
           <main className="app-main">
-            {path === 'glossary' ? <GlossaryPage /> : <ChapterPage />}
+            {path === 'home' ? <LandingPage /> : path === 'glossary' ? <GlossaryPage /> : <ChapterPage />}
           </main>
         </div>
       )

@@ -3,271 +3,613 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="LeanProof is an interactive Lean 4 tutorial: learn theorem proving with clear explanations, quizzes, and step-by-step practice proofs." />
   <title>LeanProof — Interactive Lean 4 Proof Tutorial</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon-CuHcWMF-.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --white: #fff;
-      --black: #0a0a0a;
-      --gray-50: #fafafa;
-      --gray-100: #f5f5f5;
-      --gray-200: #e5e5e5;
-      --gray-300: #d4d4d4;
-      --gray-400: #a3a3a3;
-      --gray-500: #737373;
-      --gray-600: #525252;
-      --gray-700: #404040;
-      --gray-800: #262626;
-      --gray-900: #171717;
-      --green: #16a34a;
-      --red: #dc2626;
+      color-scheme: light;
+      --paper: #ffffff;
+      --paper-deep: #f0f0f0;
+      --surface: #fafafa;
+      --ink: #0a0a0a;
+      --ink-soft: #262626;
+      --muted: #595959;
+      --faint: #737373;
+      --line: #e5e5e5;
+      --line-strong: #c9c9c9;
+      --accent: #0a0a0a;
+      --accent-strong: #0a0a0a;
+      --accent-soft: #ebebeb;
+      --accent-line: #cfcfcf;
+      --green: #0a0a0a;
+      --green-strong: #0a0a0a;
+      --green-bg: #f5f5f5;
+      --green-line: #0a0a0a;
+      --red: #737373;
+      --red-strong: #262626;
+      --red-bg: #ffffff;
+      --red-line: #a3a3a3;
+      --code-bg: #0d0d0d;
+      --code-surface: #171717;
+      --code-line: #2a2a2a;
+      --code-text: #ededed;
+      --code-muted: #9a9a9a;
+      --code-amber: #a8c7ff;
+      --code-green: #9be3b4;
+      --code-comment: #8a8a8a;
+      --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-mono: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, monospace;
-      --radius: 6px;
-      --transition: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+      --radius: 10px;
+      --header-h: 64px;
+      --sidebar-w: 272px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
+
     *, :before, :after { box-sizing: border-box; margin: 0; padding: 0; }
     html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-size: 16px; }
-    body { font-family: var(--font-sans); color: var(--black); background: var(--white); line-height: 1.6; }
+    body { font-family: var(--font-sans); color: var(--ink); background: var(--paper); line-height: 1.6; min-height: 100vh; }
     #root { min-height: 100vh; }
-    h1, h2, h3, h4 { letter-spacing: -0.02em; color: var(--black); font-weight: 600; line-height: 1.25; }
-    h1 { font-size: 2rem; }
-    h2 { font-size: 1.375rem; }
-    h3 { font-size: 1.125rem; }
+    ::selection { background: #0a0a0a; color: #ffffff; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
     a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; }
+    svg { display: block; flex-shrink: 0; }
+
+    h1, h2, h3, h4 { font-family: var(--font-display); color: var(--ink); font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+    h1 { font-size: clamp(2.2rem, 3.6vw, 3rem); letter-spacing: -0.03em; }
+    h2 { font-size: 1.6rem; letter-spacing: -0.015em; }
+    h3 { font-size: 1.25rem; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    .skip-link {
+      position: fixed; top: 10px; left: 10px; z-index: 200;
+      padding: 10px 16px; border-radius: 999px; background: var(--ink); color: #ffffff;
+      font-size: 0.8125rem; font-weight: 600; transform: translateY(-220%);
+      transition: transform 0.2s var(--ease);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    /* ===== INLINE CODE ===== */
+    .inline-code {
+      font-family: var(--font-mono); font-size: 0.82em; font-weight: 500; letter-spacing: -0.01em;
+      color: var(--ink); background: #f4f4f4; border: 1px solid #e2e2e2;
+      border-radius: 5px; padding: 0.06em 0.36em; white-space: nowrap;
+      -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    }
+
+    /* ===== BUTTONS ===== */
     .btn {
-      border-radius: var(--radius); font-family: var(--font-sans); cursor: pointer;
-      transition: all var(--transition); white-space: nowrap; border: 1px solid transparent;
-      align-items: center; gap: 6px; padding: 8px 16px; font-size: 0.8125rem;
-      font-weight: 500; display: inline-flex;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 22px; border-radius: 999px; border: 1px solid transparent;
+      font-family: var(--font-sans); font-size: 0.9375rem; font-weight: 500; line-height: 1.2;
+      cursor: pointer; white-space: nowrap; text-decoration: none;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s var(--ease);
     }
-    .btn-primary { background: var(--black); color: var(--white); border-color: var(--black); }
-    .btn-primary:hover { background: var(--gray-800); }
-    .btn-primary:disabled { background: var(--gray-300); border-color: var(--gray-300); cursor: not-allowed; }
-    .btn-ghost { color: var(--gray-600); background: transparent; }
-    .btn-ghost:hover { background: var(--gray-100); color: var(--black); }
-    .app-layout { grid-template-rows: auto 1fr; grid-template-columns: 240px 1fr; min-height: 100vh; display: grid; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--ink); border-color: var(--ink); color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+    .btn-primary:hover { background: #2b2b2b; border-color: #2b2b2b; }
+    .btn-primary:disabled { background: #d4d4d4; border-color: #d4d4d4; color: #ffffff; box-shadow: none; cursor: not-allowed; }
+    .btn-primary:disabled:active { transform: none; }
+    .btn:focus-visible { outline-offset: 3px; }
+    .btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink-soft); }
+    .btn-ghost:hover { border-color: var(--line-strong); background: #fff; color: var(--ink); }
+
+    /* ===== APP SHELL ===== */
+    .app-layout {
+      display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      grid-template-rows: var(--header-h) 1fr; min-height: 100vh;
+    }
     .app-header {
-      border-bottom: 1px solid var(--gray-200); background: var(--white); z-index: 100;
-      grid-column: 1/-1; position: sticky; top: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      grid-column: 1 / -1; position: sticky; top: 0; z-index: 60;
+      background: var(--paper); border-bottom: 1px solid var(--line);
     }
-    .header-inner { align-items: center; justify-content: space-between; height: 56px; padding: 0 24px; display: flex; max-width: 100%; }
-    .header-left { align-items: center; gap: 16px; display: flex; flex-shrink: 0; }
+    .header-inner { display: flex; align-items: center; gap: 20px; height: var(--header-h); padding: 0 24px; max-width: 1700px; margin: 0 auto; }
+    .header-left { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+
     .menu-toggle {
-      border: 1px solid var(--gray-200); border-radius: var(--radius); cursor: pointer;
-      width: 36px; height: 36px; color: var(--gray-600); background: transparent;
-      justify-content: center; align-items: center; display: none; transition: all var(--transition);
+      display: none; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+      cursor: pointer; transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
     }
-    .menu-toggle:hover { background: var(--gray-50); color: var(--black); border-color: var(--gray-300); }
-    .logo { letter-spacing: -0.03em; color: var(--black); font-size: 1.125rem; font-weight: 700; text-decoration: none; transition: color var(--transition); }
-    .logo:hover { color: var(--gray-700); }
-    .header-chapters { align-items: center; gap: 2px; display: flex; flex-wrap: wrap; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .menu-toggle:hover { border-color: var(--line-strong); color: var(--ink); background: #fff; }
+
+    .logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; letter-spacing: -0.025em; color: var(--ink); line-height: 1; padding: 4px 2px; border-radius: 8px; }
+    .logo-mark {
+      display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+      border-radius: 8px; background: var(--ink); color: #ffffff;
+      font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line-height: 1;
+      transition: background-color 0.18s ease;
+    }
+    .logo:hover .logo-mark { background: #2b2b2b; }
+
+    .header-chapters { display: flex; align-items: center; gap: 2px; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
     .header-chapters::-webkit-scrollbar { display: none; }
     .header-chapters a {
-      border-radius: var(--radius); color: var(--gray-600); transition: all var(--transition);
-      align-items: center; gap: 6px; padding: 8px 12px; font-size: 0.8125rem;
-      font-weight: 500; display: flex; white-space: nowrap; text-decoration: none; border: 1px solid transparent;
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+      padding: 8px 11px; border-radius: 8px;
+      font-size: 0.8125rem; font-weight: 500; line-height: 1.2; color: var(--muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .header-chapters a:hover { color: var(--black); background: var(--gray-50); border-color: var(--gray-200); }
-    .header-chapters a.active { color: var(--black); background: var(--gray-100); border-color: var(--gray-300); font-weight: 600; }
+    .header-chapters a:hover { color: var(--ink); background: var(--paper-deep); }
+    .header-chapters a.active { color: var(--accent-strong); background: var(--accent-soft); font-weight: 600; }
+
     .sidebar {
-      border-right: 1px solid var(--gray-200); background: var(--gray-50);
-      height: calc(100vh - 52px); position: sticky; top: 52px; overflow-y: auto;
+      grid-column: 1; grid-row: 2; position: sticky; top: var(--header-h);
+      height: calc(100vh - var(--header-h)); overflow-y: auto; overscroll-behavior: contain;
+      background: var(--surface); border-right: 1px solid var(--line);
+      scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
     }
-    .sidebar-inner { padding: 16px 0; }
+    .sidebar-inner { display: flex; flex-direction: column; padding: 18px 12px 48px; }
+    .sidebar-heading {
+      padding: 4px 10px 10px; font-size: 0.6875rem; font-weight: 600;
+      letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
+    }
+    .sidebar-home {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 6px; border-radius: 8px;
+      font-size: 0.8125rem; font-weight: 500; color: var(--ink-soft);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .sidebar-home:hover { background: var(--paper); color: var(--ink); }
+    .sidebar-home.current { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+    .sidebar-chapter { padding-top: 14px; }
     .sidebar-chapter-title {
-      text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-400);
-      padding: 8px 20px; font-size: 0.6875rem; font-weight: 600; display: block;
+      display: flex; align-items: baseline; gap: 8px; padding: 4px 10px 6px; border-radius: 8px;
+      font-family: var(--font-display); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; color: var(--ink);
+      transition: color 0.15s ease;
     }
+    .sidebar-chapter-title:hover, .sidebar-chapter-title.current { color: var(--accent-strong); }
+    .sidebar-num { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600; color: var(--accent); flex-shrink: 0; }
+    .sidebar-sections { display: flex; flex-direction: column; gap: 1px; margin-top: 2px; }
     .sidebar-section {
-      color: var(--gray-500); transition: all var(--transition);
-      border-left: 2px solid transparent; align-items: center; gap: 8px;
-      padding: 7px 20px 7px 28px; font-size: 0.8125rem; display: flex;
+      display: flex; align-items: baseline; gap: 8px; padding: 6px 10px 6px 30px; border-radius: 7px;
+      font-size: 0.8125rem; line-height: 1.45; color: var(--muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .sidebar-section:hover { color: var(--black); background: var(--gray-100); }
-    .sidebar-section.current { color: var(--black); background: var(--white); border-left-color: var(--black); font-weight: 500; }
-    .sidebar-q-dot { background: var(--gray-300); border-radius: 50%; flex-shrink: 0; width: 5px; height: 5px; }
-    .app-main { min-width: 0; }
-    .chapter-page { max-width: 720px; margin: 0 auto; padding: 48px 32px 80px; }
-    .chapter-header { border-bottom: 1px solid var(--gray-200); margin-bottom: 48px; padding-bottom: 32px; }
-    .chapter-number { text-transform: uppercase; letter-spacing: 0.1em; color: var(--gray-400); margin-bottom: 8px; font-size: 0.75rem; font-weight: 600; }
-    .chapter-header h1 { margin-bottom: 16px; }
-    .chapter-tags { flex-wrap: wrap; gap: 6px; display: flex; }
+    .sidebar-section:hover { color: var(--ink); background: var(--paper); }
+    .sidebar-section.current { color: var(--accent-strong); background: var(--accent-soft); font-weight: 600; }
+    .sidebar-q-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; transform: translateY(-2px); }
+    .sidebar-section.current .sidebar-q-dot { background: var(--accent-strong); }
+    .sidebar-glossary-wrap { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .sidebar-glossary-link {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px;
+      font-family: var(--font-display); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--ink);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .sidebar-glossary-link:hover { color: var(--accent-strong); }
+    .sidebar-glossary-link.current { background: var(--accent-soft); color: var(--accent-strong); }
+
+    .sidebar-overlay { display: none; }
+
+    .app-main { grid-column: 2; grid-row: 2; min-width: 0; }
+    .app-main:focus { outline: none; }
+    .route-view { animation: pageIn 0.4s var(--ease) both; }
+    @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes revealUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    /* ===== CHAPTER PAGE ===== */
+    .chapter-page { max-width: 860px; margin: 0 auto; padding: 56px 40px 96px; }
+    .chapter-header {
+      display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; align-items: start;
+      padding-bottom: 32px; margin-bottom: 44px; border-bottom: 1px solid var(--line);
+    }
+    .chapter-numeral {
+      font-family: var(--font-display); font-size: 4.25rem; font-weight: 500; line-height: 0.88;
+      letter-spacing: -0.04em; color: var(--accent); padding-top: 6px; min-width: 1.15em; text-align: center;
+      font-variant-numeric: lining-nums;
+    }
+    .chapter-header h1 { margin-bottom: 14px; }
+    .chapter-summary { font-size: 1.0625rem; line-height: 1.65; color: var(--muted); max-width: 58ch; margin-bottom: 18px; }
+    .chapter-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
     .chapter-tag {
-      font-family: var(--font-mono); background: var(--gray-100); border: 1px solid var(--gray-200);
-      color: var(--gray-600); border-radius: 100px; padding: 3px 10px; font-size: 0.6875rem;
+      font-family: var(--font-mono); font-size: 0.69rem; font-weight: 500; letter-spacing: 0.01em;
+      color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line);
+      padding: 4px 10px; border-radius: 999px; line-height: 1.4;
     }
-    .section { scroll-margin-top: 72px; }
-    .section h2 { border-bottom: 1px solid var(--gray-100); margin-bottom: 20px; padding-bottom: 12px; }
-    .section-divider { height: 32px; }
-    .content-paragraph { color: var(--gray-700); margin-bottom: 20px; font-size: 0.9375rem; line-height: 1.75; }
-    .content-theorem { margin-bottom: 24px; }
-    .theorem-label { text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-400); margin-bottom: 8px; font-size: 0.6875rem; font-weight: 600; }
-    .code-block { border: 1px solid var(--gray-200); border-radius: var(--radius); overflow: hidden; }
-    .code-block-header { background: var(--gray-50); border-bottom: 1px solid var(--gray-200); align-items: center; gap: 10px; padding: 8px 14px; font-size: 0.6875rem; display: flex; }
-    .code-block-lang { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-400); font-size: 0.625rem; font-weight: 600; }
-    .code-block-title { color: var(--gray-600); font-weight: 500; }
+    .chapter-meta { font-size: 0.78rem; color: var(--muted); margin-left: 6px; }
+
+    .section { scroll-margin-top: calc(var(--header-h) + 28px); }
+    .section + .section { margin-top: 56px; }
+    .section > h2 {
+      display: flex; align-items: baseline; gap: 10px;
+      font-size: 1.55rem; letter-spacing: -0.015em;
+      padding-bottom: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--line);
+    }
+    .section > h2:before {
+      content: "⊢"; font-family: var(--font-mono); font-size: 0.74em; font-weight: 500;
+      color: var(--accent); line-height: 1; flex-shrink: 0;
+    }
+    .section-divider { display: none; }
+
+    .content-paragraph {
+      font-family: var(--font-display); font-size: 1.15rem; line-height: 1.7; color: var(--ink-soft);
+      max-width: 56ch; margin-bottom: 18px;
+    }
+    .content-paragraph:last-child { margin-bottom: 0; }
+    .content-theorem { margin: 28px 0; }
+    .inline-strong { font-weight: 600; color: var(--ink); }
+
+    .content-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 20px 0 22px; max-width: 56ch; }
+    .content-list li { position: relative; padding-left: 24px; font-family: var(--font-display); font-size: 1.08rem; line-height: 1.62; color: var(--ink-soft); }
+    .content-list li::before { content: ""; position: absolute; left: 3px; top: 0.62em; width: 6px; height: 6px; background: var(--ink); }
+
+    .milestone-list { list-style: none; margin: 24px 0; max-width: 68ch; border-top: 1px solid var(--line); }
+    .milestone { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .milestone-year { font-family: var(--font-display); font-size: 1.18rem; font-weight: 600; line-height: 1.35; color: var(--ink); font-variant-numeric: lining-nums; }
+    .milestone-title { font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; letter-spacing: -0.005em; line-height: 1.4; margin-bottom: 3px; color: var(--ink); text-wrap: balance; }
+    .milestone-text { font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.62; color: var(--ink-soft); }
+
+    .content-table-wrap { margin: 22px 0 24px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: #ffffff; -webkit-overflow-scrolling: touch; }
+    .content-table { width: 100%; min-width: 620px; border-collapse: collapse; text-align: left; }
+    .content-table thead th { padding: 11px 16px; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-sans); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .content-table tbody th, .content-table tbody td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 400; font-size: 0.875rem; line-height: 1.55; color: var(--ink-soft); }
+    .content-table tbody th { font-family: var(--font-sans); font-weight: 600; color: var(--ink); }
+    .content-table tbody tr:last-child th, .content-table tbody tr:last-child td { border-bottom: none; }
+    .content-table .inline-code { font-size: 0.78em; }
+
+    /* ===== CODE BLOCKS ===== */
+    .code-block {
+      background: var(--code-bg); border: 1px solid #1f1f1f; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 14px 28px -20px rgba(0, 0, 0, 0.45);
+    }
+    .code-block-header {
+      display: flex; align-items: center; gap: 10px; min-height: 40px;
+      padding: 8px 10px 8px 16px; background: var(--code-surface); border-bottom: 1px solid var(--code-line);
+    }
+    .code-block-lang { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--code-amber); flex-shrink: 0; }
+    .code-block-title { font-family: var(--font-display); font-style: italic; font-size: 0.98rem; line-height: 1.2; color: #e5e5e5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .code-copy-btn {
-      border: 1px solid var(--gray-200); background: var(--white); color: var(--gray-500);
-      font-family: var(--font-sans); cursor: pointer; transition: all var(--transition);
-      border-radius: 4px; align-items: center; gap: 4px; margin-left: auto;
-      padding: 3px 8px; font-size: 0.625rem; display: inline-flex;
+      display: inline-flex; align-items: center; gap: 5px; margin-left: auto; flex-shrink: 0;
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--code-line); background: transparent;
+      color: var(--code-muted); font-family: var(--font-sans); font-size: 0.7rem; font-weight: 500; line-height: 1.2; cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
     }
-    .code-copy-btn:hover { background: var(--gray-100); color: var(--black); }
-    .code-pre { background: var(--gray-900); color: #d4d4d4; font-family: var(--font-mono); padding: 14px 18px; font-size: 0.8125rem; line-height: 1.7; overflow-x: auto; }
-    .code-pre code { font-family: inherit; font-size: inherit; color: inherit; background: transparent; padding: 0; }
-    .exercise-block { border: 1px solid var(--gray-200); border-radius: var(--radius); margin-top: 24px; overflow: hidden; }
-    .exercise-question { border-bottom: 1px solid var(--gray-100); padding: 20px; }
+    .code-copy-btn:hover { color: #ffffff; border-color: #3d3d3d; background: #262626; }
+    .code-copy-btn.copied { color: #d4d4d4; border-color: #4a4a4a; }
+    .code-copy-btn:focus-visible { outline-color: #ffffff; }
+    .code-pre {
+      padding: 18px 18px 20px; overflow-x: auto; background: transparent; color: var(--code-text);
+      font-family: var(--font-mono); font-size: 0.83rem; font-weight: 400; line-height: 1.75; tab-size: 2;
+      scrollbar-width: thin; scrollbar-color: #3d3d3d transparent;
+    }
+    .code-pre code { font: inherit; color: inherit; background: none; border: none; padding: 0; white-space: pre; }
+    .tok-kw { color: var(--code-amber); }
+    .tok-tactic { color: var(--code-green); }
+    .tok-sorry { color: #ff9e9e; font-style: italic; }
+    .tok-comment { color: var(--code-comment); font-style: italic; }
+
+    /* ===== EXERCISES ===== */
+    .exercise-block {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      margin-top: 22px; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .exercise-question { padding: 24px 24px 22px; border-bottom: 1px solid var(--line); }
     .exercise-question:last-child { border-bottom: none; }
-    .question-prompt { color: var(--black); align-items: flex-start; gap: 10px; margin-bottom: 14px; font-size: 0.9375rem; font-weight: 500; line-height: 1.5; display: flex; }
-    .question-num { background: var(--black); min-width: 26px; height: 22px; color: var(--white); letter-spacing: 0.03em; border-radius: 100px; flex-shrink: 0; justify-content: center; align-items: center; padding: 0 6px; font-size: 0.625rem; font-weight: 700; display: inline-flex; }
-    .question-options { flex-direction: column; gap: 6px; display: flex; }
-    .question-opt { text-align: left; border: 1px solid var(--gray-200); border-radius: var(--radius); background: var(--white); cursor: pointer; width: 100%; font-family: var(--font-sans); color: var(--gray-600); transition: all var(--transition); align-items: center; gap: 10px; padding: 10px 14px; font-size: 0.8125rem; line-height: 1.5; display: flex; }
-    .question-opt:hover:not(:disabled) { border-color: var(--gray-400); background: var(--gray-50); color: var(--black); }
-    .question-opt.selected { border-color: var(--black); color: var(--black); font-weight: 500; }
-    .question-opt.correct { border-color: var(--green); color: #15803d; background: #f0fdf4; }
-    .question-opt.wrong { border-color: var(--red); color: #b91c1c; background: #fef2f2; }
-    .question-opt:disabled { cursor: default; }
-    .opt-letter { border: 1px solid var(--gray-200); width: 24px; height: 24px; transition: all var(--transition); border-radius: 50%; flex-shrink: 0; justify-content: center; align-items: center; font-size: 0.6875rem; font-weight: 600; display: flex; }
-    .question-opt.selected .opt-letter { background: var(--black); color: var(--white); border-color: var(--black); }
-    .question-opt.correct .opt-letter { background: var(--green); color: var(--white); border-color: var(--green); }
-    .question-opt.wrong .opt-letter { background: var(--red); color: var(--white); border-color: var(--red); }
-    .opt-text { flex: 1; }
+    .question-prompt {
+      display: flex; align-items: flex-start; gap: 12px;
+      font-family: var(--font-display); font-size: 1.16rem; font-weight: 500; line-height: 1.5;
+      letter-spacing: -0.005em; color: var(--ink); margin-bottom: 16px;
+    }
+    .question-num {
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      min-width: 32px; height: 24px; margin-top: 2px; padding: 0 8px; border-radius: 999px;
+      background: var(--ink); border: 1px solid var(--ink); color: #ffffff;
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1;
+    }
+    .question-options { display: flex; flex-direction: column; gap: 8px; }
+    .question-opt, .step-opt {
+      display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+      padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: #ffffff;
+      font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.5; color: var(--ink-soft); cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .question-opt:hover:not(:disabled), .step-opt:hover:not(:disabled) { border-color: var(--line-strong); background: #fff; color: var(--ink); }
+    .question-opt.selected, .step-opt.selected { border-color: var(--ink); background: #f5f5f5; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .question-opt.correct, .step-opt.correct { border-color: var(--ink); background: var(--ink); color: #ffffff; }
+    .question-opt.wrong, .step-opt.wrong { border-color: #bdbdbd; background: #fafafa; color: #595959; }
+    .question-opt:disabled, .step-opt:disabled { cursor: default; }
+    .opt-letter, .step-letter {
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface);
+      font-size: 0.7rem; font-weight: 600; color: var(--muted); line-height: 1;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .question-opt.selected .opt-letter, .step-opt.selected .step-letter { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+    .question-opt.correct .opt-letter, .step-opt.correct .step-letter { background: #ffffff; border-color: #ffffff; color: var(--ink); }
+    .question-opt.wrong .opt-letter, .step-opt.wrong .step-letter { background: #d4d4d4; border-color: #d4d4d4; color: var(--ink); }
+    .opt-text { flex: 1; min-width: 0; }
     .opt-icon { flex-shrink: 0; }
-    .icon-ok { color: var(--green); }
-    .icon-no { color: var(--red); }
-    .reveal-btn { font-family: var(--font-sans); border: 1px solid var(--gray-200); border-radius: var(--radius); background: var(--white); color: var(--gray-600); cursor: pointer; transition: all var(--transition); align-items: center; gap: 5px; margin-top: 12px; padding: 6px 12px; font-size: 0.75rem; font-weight: 500; display: inline-flex; }
-    .reveal-btn:hover { background: var(--gray-50); border-color: var(--gray-400); color: var(--black); }
-    .explanation { border-radius: var(--radius); margin-top: 12px; padding: 12px 16px; font-size: 0.8125rem; line-height: 1.6; animation: 0.15s ease-out fadeIn; }
-    .explanation.ok { color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; }
-    .explanation.no { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
-    @keyframes fadeIn { 0% { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    .practice-block { border: 1px solid var(--gray-200); border-radius: var(--radius); margin-top: 24px; overflow: hidden; }
-    .practice-tabs { border-bottom: 1px solid var(--gray-200); background: var(--gray-50); display: flex; overflow-x: auto; }
-    .practice-tab { font-family: var(--font-sans); color: var(--gray-500); cursor: pointer; transition: all var(--transition); white-space: nowrap; background: transparent; border: none; border-bottom: 2px solid transparent; padding: 10px 16px; font-size: 0.8125rem; font-weight: 500; }
-    .practice-tab:hover { color: var(--black); }
-    .practice-tab.active { color: var(--black); background: var(--white); border-bottom-color: var(--black); }
-    .practice-problem { padding: 20px; }
-    .practice-desc { color: var(--gray-600); margin-bottom: 16px; font-size: 0.875rem; line-height: 1.6; }
+    .icon-ok, .icon-no { color: currentColor; }
+    .question-opt.selected .inline-code, .question-opt.wrong .inline-code {
+      background: #ffffff; border-color: #d4d4d4; color: inherit;
+    }
+    .question-opt.correct .inline-code {
+      background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.24); color: inherit;
+    }
+
+    .reveal-btn, .step-check-btn {
+      display: inline-flex; align-items: center; align-self: flex-start; gap: 7px; margin-top: 14px;
+      padding: 9px 16px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: #ffffff;
+      font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 500; line-height: 1.2; cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease);
+    }
+    .reveal-btn:hover, .step-check-btn:hover { background: #2b2b2b; border-color: #2b2b2b; }
+    .reveal-btn:active, .step-check-btn:active { transform: translateY(1px); }
+
+    .explanation, .step-feedback {
+      margin-top: 14px; padding: 14px 16px; border-radius: 10px;
+      font-size: 0.9rem; line-height: 1.65; animation: revealUp 0.28s var(--ease) both;
+    }
+    .explanation.ok, .step-feedback.ok { background: var(--ink); border: 1px solid var(--ink); color: #ffffff; }
+    .explanation.no, .step-feedback.no { background: #ffffff; border: 1px solid var(--ink); color: var(--ink); }
+    .feedback-status {
+      display: flex; align-items: center; gap: 6px; margin-bottom: 4px;
+      font-family: var(--font-sans); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+    }
+    .feedback-body { color: inherit; }
+    .feedback-body .inline-code { background: #f4f4f4; border-color: #e2e2e2; color: inherit; }
+    .explanation.ok .inline-code, .step-feedback.ok .inline-code { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.24); color: inherit; }
+
+    /* ===== PRACTICE ===== */
+    .practice-block {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      margin-top: 22px; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .practice-tabs {
+      display: flex; gap: 4px; padding: 8px; background: var(--paper-deep);
+      border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none;
+    }
+    .practice-tabs::-webkit-scrollbar { display: none; }
+    .practice-tab {
+      padding: 8px 14px; border: none; border-radius: 8px; background: transparent; color: var(--muted);
+      font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 500; line-height: 1.25; white-space: nowrap; cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .practice-tab:hover { color: var(--ink); }
+    .practice-tab.active {
+      background: #ffffff; color: var(--ink); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+    }
+    .practice-problem { padding: 24px; }
+    .practice-desc { font-family: var(--font-display); font-size: 1.12rem; line-height: 1.5; color: var(--ink); margin-bottom: 16px; max-width: 50ch; }
     .practice-start-code { margin-bottom: 24px; }
-    .practice-start-code .code-block { border-left: 3px solid var(--black); }
-    .practice-step { margin-bottom: 16px; }
-    .practice-step.locked { opacity: 0.35; pointer-events: none; }
-    .practice-step-header { align-items: baseline; gap: 10px; margin-bottom: 10px; display: flex; }
-    .step-badge { background: var(--gray-100); border: 1px solid var(--gray-200); text-transform: uppercase; letter-spacing: 0.04em; color: var(--gray-500); border-radius: 100px; flex-shrink: 0; justify-content: center; align-items: center; padding: 2px 8px; font-size: 0.625rem; font-weight: 700; display: inline-flex; }
-    .step-prompt { color: var(--gray-700); font-size: 0.875rem; font-weight: 500; }
-    .step-options { border-left: 2px solid var(--gray-100); flex-direction: column; gap: 6px; padding-left: 12px; display: flex; }
-    .step-opt { text-align: left; border: 1px solid var(--gray-200); border-radius: var(--radius); background: var(--white); cursor: pointer; width: 100%; font-family: var(--font-sans); transition: all var(--transition); align-items: center; gap: 10px; padding: 10px 14px; display: flex; }
-    .step-opt:hover:not(:disabled) { border-color: var(--gray-400); background: var(--gray-50); }
-    .step-opt.selected { border-color: var(--black); background: var(--gray-50); }
-    .step-opt.correct { border-color: var(--green); background: #f0fdf4; }
-    .step-opt.wrong { border-color: var(--red); background: #fef2f2; }
-    .step-opt:disabled { cursor: default; }
-    .step-letter { border: 1px solid var(--gray-200); width: 22px; height: 22px; transition: all var(--transition); border-radius: 50%; flex-shrink: 0; justify-content: center; align-items: center; font-size: 0.625rem; font-weight: 700; display: flex; }
-    .step-opt.selected .step-letter { background: var(--black); color: var(--white); border-color: var(--black); }
-    .step-opt.correct .step-letter { background: var(--green); color: var(--white); border-color: var(--green); }
-    .step-opt.wrong .step-letter { background: var(--red); color: var(--white); border-color: var(--red); }
-    .step-code { font-family: var(--font-mono); color: var(--gray-700); word-break: break-all; flex: 1; font-size: 0.8125rem; line-height: 1.4; }
-    .step-opt.correct .step-code { color: #15803d; }
-    .step-opt.wrong .step-code { color: #b91c1c; }
-    .step-check-btn { font-family: var(--font-sans); border: 1px solid var(--gray-200); border-radius: var(--radius); background: var(--white); color: var(--gray-600); cursor: pointer; transition: all var(--transition); align-items: center; gap: 5px; margin-top: 8px; padding: 6px 12px; font-size: 0.75rem; font-weight: 500; display: inline-flex; }
-    .step-check-btn:hover { background: var(--gray-50); border-color: var(--gray-400); color: var(--black); }
-    .step-feedback { border-radius: var(--radius); margin-top: 8px; padding: 10px 14px; font-size: 0.8125rem; line-height: 1.6; animation: 0.15s ease-out fadeIn; }
-    .step-feedback.ok { color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; }
-    .step-feedback.no { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
-    .practice-complete { border-top: 1px solid var(--gray-100); align-items: center; gap: 12px; margin-top: 20px; padding-top: 16px; display: flex; }
-    .practice-solution { flex-basis: 100%; margin-top: 16px; }
-    .glossary-panel { border: 1px solid var(--gray-200); border-radius: var(--radius); overflow: hidden; }
-    .glossary-search { border-bottom: 1px solid var(--gray-200); color: var(--gray-400); align-items: center; gap: 8px; padding: 12px 16px; display: flex; }
-    .glossary-search input { font-family: var(--font-sans); color: var(--black); background: transparent; border: none; outline: none; flex: 1; font-size: 0.875rem; }
-    .glossary-search input::placeholder { color: var(--gray-300); }
-    .glossary-entry { border-bottom: 1px solid var(--gray-100); }
+    .practice-step { padding-top: 2px; }
+    .practice-step + .practice-step { margin-top: 20px; padding-top: 20px; border-top: 1px dashed var(--line); }
+    .practice-step.locked { opacity: 0.42; pointer-events: none; user-select: none; }
+    .practice-step-header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+    .step-badge {
+      flex-shrink: 0; display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+      background: var(--paper-deep); border: 1px solid var(--line);
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.02em;
+      color: var(--muted); text-transform: uppercase; line-height: 1.3;
+    }
+    .step-prompt { font-family: var(--font-display); font-size: 1.08rem; font-weight: 500; line-height: 1.45; color: var(--ink); }
+    .step-options { display: flex; flex-direction: column; gap: 8px; padding-left: 14px; border-left: 2px solid var(--line); }
+    .step-code { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 500; line-height: 1.5; color: inherit; overflow-wrap: anywhere; }
+    .practice-complete {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line);
+    }
+    .complete-note { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8125rem; font-weight: 600; color: var(--green-strong); margin-right: auto; }
+    .practice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .practice-actions .btn { padding: 8px 15px; font-size: 0.8125rem; }
+    .practice-solution { flex-basis: 100%; margin-top: 6px; }
+
+    /* ===== GLOSSARY ===== */
+    .glossary-panel {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .glossary-search { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); color: var(--muted); }
+    .glossary-search:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 14px 14px 0 0; }
+    .glossary-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: var(--font-sans); font-size: 0.9375rem; color: var(--ink); }
+    .glossary-search input::placeholder { color: var(--muted); opacity: 0.85; }
+    .glossary-count { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); flex-shrink: 0; }
+    .glossary-entry { border-bottom: 1px solid var(--line); }
     .glossary-entry:last-child { border-bottom: none; }
-    .glossary-term { width: 100%; font-family: var(--font-sans); cursor: pointer; transition: background var(--transition); color: var(--gray-600); background: transparent; border: none; align-items: center; gap: 8px; padding: 12px 16px; display: flex; }
-    .glossary-term:hover { background: var(--gray-50); }
-    .glossary-term code { font-family: var(--font-mono); color: var(--black); background: var(--gray-100); border-radius: 4px; padding: 2px 8px; font-size: 0.8125rem; font-weight: 500; }
-    .glossary-body { padding: 0 16px 16px 38px; animation: 0.15s ease-out fadeIn; }
-    .glossary-def { color: var(--gray-600); margin-bottom: 12px; font-size: 0.8125rem; line-height: 1.6; }
-    .glossary-example { border: 1px solid var(--gray-200); border-radius: var(--radius); overflow: hidden; }
-    .glossary-example-label { text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-400); background: var(--gray-50); border-bottom: 1px solid var(--gray-200); padding: 6px 12px; font-size: 0.625rem; font-weight: 600; }
-    .glossary-pre { background: var(--gray-900); color: #d4d4d4; font-family: var(--font-mono); padding: 12px 14px; font-size: 0.75rem; line-height: 1.65; overflow-x: auto; }
-    .glossary-pre code { font-family: inherit; font-size: inherit; color: inherit; background: transparent; padding: 0; }
-    .export-section { margin-top: 48px; padding: 32px; }
-    .export-card { border: 2px solid var(--gray-200); border-radius: var(--radius); padding: 32px; text-align: center; background: linear-gradient(135deg, var(--gray-50) 0%, var(--white) 100%); }
-    .export-card h3 { font-size: 1.25rem; margin-bottom: 12px; color: var(--black); }
-    .export-description { color: var(--gray-600); font-size: 0.9375rem; margin-bottom: 24px; line-height: 1.6; }
-    .export-description strong { color: var(--black); font-weight: 600; }
-    .export-btn { padding: 12px 24px; font-size: 0.9375rem; gap: 8px; margin: 0 auto; display: inline-flex; }
-    .export-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .export-hint { margin-top: 12px; font-size: 0.8125rem; color: var(--gray-500); font-style: italic; }
-
-    /* ===== LANDING PAGE STYLES ===== */
-    .landing-page { max-width: 1200px; margin: 0 auto; padding: 48px 32px 80px; }
-    .landing-hero { text-align: center; margin-bottom: 64px; padding: 48px 0; background: linear-gradient(135deg, var(--gray-50) 0%, var(--white) 100%); border-radius: 16px; }
-    .landing-hero h1 { font-size: 2.5rem; margin-bottom: 16px; letter-spacing: -0.03em; }
-    .landing-hero-subtitle { color: var(--gray-600); font-size: 1.125rem; max-width: 600px; margin: 0 auto 32px; line-height: 1.7; }
-    .landing-hero-stats { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; }
-    .landing-stat { text-align: center; }
-    .landing-stat-value { font-size: 2rem; font-weight: 700; color: var(--black); }
-    .landing-stat-label { color: var(--gray-500); font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
-    .landing-cta { margin-top: 32px; }
-    .landing-cta .btn { padding: 12px 32px; font-size: 1rem; }
-
-    .landing-section-title { font-size: 1.5rem; margin-bottom: 32px; display: flex; align-items: center; gap: 12px; }
-    .landing-section-title svg { color: var(--gray-400); }
-    .landing-chapters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
-    .landing-chapter-card {
-      border: 1px solid var(--gray-200); border-radius: 12px; padding: 24px; transition: all var(--transition);
-      background: var(--white); cursor: pointer; text-decoration: none; color: inherit; display: block;
+    .glossary-term {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 18px;
+      border: none; background: transparent; text-align: left; cursor: pointer; color: var(--muted);
+      transition: background-color 0.15s ease;
     }
-    .landing-chapter-card:hover { border-color: var(--gray-400); box-shadow: 0 4px 20px rgba(0,0,0,0.08); transform: translateY(-2px); }
-    .chapter-card-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px; }
-    .chapter-card-number { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-400); font-weight: 600; }
-    .difficulty-badge {
-      font-size: 0.6875rem; padding: 4px 10px; border-radius: 100px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+    .glossary-term:hover { background: var(--paper); }
+    .glossary-term code {
+      font-family: var(--font-mono); font-size: 0.83rem; font-weight: 500; line-height: 1.4;
+      color: var(--ink); background: #f4f4f4; border: 1px solid #e2e2e2;
+      border-radius: 6px; padding: 3px 9px;
     }
-    .difficulty-beginner { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-    .difficulty-intermediate { background: #fef9c3; color: #854d0e; border: 1px solid #fef08a; }
-    .difficulty-advanced { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-
-    .chapter-card-title { font-size: 1.125rem; font-weight: 600; margin-bottom: 12px; color: var(--black); }
-    .chapter-card-description { color: var(--gray-600); font-size: 0.875rem; line-height: 1.6; margin-bottom: 16px; }
-    .chapter-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-    .chapter-card-tag { font-family: var(--font-mono); font-size: 0.6875rem; background: var(--gray-100); border: 1px solid var(--gray-200); color: var(--gray-600); padding: 3px 8px; border-radius: 4px; }
-    .chapter-card-progress { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--gray-100); }
-    .progress-bar { flex: 1; height: 6px; background: var(--gray-100); border-radius: 100px; overflow: hidden; margin-right: 12px; }
-    .progress-fill { height: 100%; background: var(--black); border-radius: 100px; transition: width 0.3s ease; }
-    .progress-text { font-size: 0.75rem; color: var(--gray-500); font-weight: 500; }
-    .chapter-card-arrow { color: var(--gray-400); transition: color var(--transition); }
-    .landing-chapter-card:hover .chapter-card-arrow { color: var(--black); }
-
-    .landing-resources { margin-top: 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-    .landing-resource-card {
-      border: 1px solid var(--gray-200); border-radius: 12px; padding: 20px; transition: all var(--transition);
-      background: var(--white); text-decoration: none; color: inherit; display: block;
+    .glossary-chev { margin-left: auto; transition: transform 0.22s var(--ease); }
+    .glossary-term[aria-expanded="true"] .glossary-chev { transform: rotate(180deg); }
+    .glossary-body { padding: 2px 18px 20px 46px; animation: revealUp 0.24s var(--ease) both; }
+    .glossary-def { font-family: var(--font-display); font-size: 1.04rem; line-height: 1.65; color: var(--ink-soft); margin-bottom: 14px; max-width: 54ch; }
+    .glossary-example { border-radius: 10px; overflow: hidden; background: var(--code-bg); border: 1px solid #1f1f1f; }
+    .glossary-example-label {
+      padding: 7px 14px; background: var(--code-surface); border-bottom: 1px solid var(--code-line);
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--code-amber);
     }
-    .landing-resource-card:hover { border-color: var(--gray-400); background: var(--gray-50); }
-    .resource-card-icon { width: 40px; height: 40px; background: var(--gray-100); border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--gray-600); }
-    .landing-resource-card:hover .resource-card-icon { color: var(--black); background: var(--gray-200); }
-    .resource-card-title { font-size: 0.9375rem; font-weight: 600; margin-bottom: 8px; }
-    .resource-card-description { color: var(--gray-600); font-size: 0.8125rem; line-height: 1.5; }
-
-    @media (width <= 900px) {
-      .app-layout { grid-template-columns: 1fr; }
-      .sidebar { z-index: 90; background: var(--white); width: 280px; display: none; position: fixed; top: 52px; bottom: 0; left: 0; box-shadow: 4px 0 16px rgba(0,0,0,0.1); }
-      .sidebar.open { display: block; }
-      .sidebar-overlay { z-index: 80; background: rgba(0,0,0,0.1); position: fixed; inset: 52px 0 0; }
-      .menu-toggle { display: flex; }
-      .header-left { min-width: 0; }
-      .chapter-page { padding: 32px 20px 60px; }
-      .chapter-header h1 { font-size: 1.5rem; }
-      h2 { font-size: 1.125rem; }
+    .glossary-pre {
+      padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.79rem; line-height: 1.7;
+      color: var(--code-text); scrollbar-width: thin; scrollbar-color: #3d3d3d transparent;
     }
-    @media (width <= 600px) {
-      .header-chapters a { padding: 6px 8px; font-size: 0.75rem; }
-      .question-opt { padding: 8px 10px; font-size: 0.75rem; }
+    .glossary-pre code { font: inherit; color: inherit; background: none; border: none; padding: 0; white-space: pre; }
+    .glossary-empty { padding: 40px 20px 44px; text-align: center; color: var(--muted); font-size: 0.875rem; }
+    .glossary-empty p { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink-soft); margin-bottom: 4px; }
+    .glossary-empty div { margin-top: 16px; }
+
+    /* ===== EXPORT + CHAPTER NAV ===== */
+    .export-section { margin-top: 52px; }
+    .export-card { padding: 34px 28px; text-align: center; background: var(--ink); border: 1px solid var(--ink); border-radius: 16px; color: #ffffff; }
+    .export-card h3 { font-size: 1.5rem; margin-bottom: 10px; letter-spacing: -0.015em; color: #ffffff; }
+    .export-description { max-width: 46ch; margin: 0 auto 22px; color: #d4d4d4; font-size: 0.9375rem; line-height: 1.65; }
+    .export-description strong { color: #ffffff; font-weight: 600; }
+    .export-btn { padding: 12px 26px; font-size: 0.95rem; background: #ffffff; border-color: #ffffff; color: var(--ink); box-shadow: none; }
+    .export-btn:hover:not(:disabled) { background: #e5e5e5; border-color: #e5e5e5; color: var(--ink); }
+    .export-btn:disabled { background: #3d3d3d; border-color: #3d3d3d; color: #a3a3a3; }
+    .export-hint { margin-top: 12px; font-size: 0.8125rem; color: #a3a3a3; }
+
+    .chapter-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 56px; }
+    .chapter-nav-link {
+      display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--line);
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s var(--ease);
+    }
+    .chapter-nav-link:hover { border-color: var(--line-strong); background: #fff; box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.2); transform: translateY(-1px); }
+    .chapter-nav-link.next { grid-column: 2; text-align: right; align-items: flex-end; }
+    .chapter-nav-link.prev { grid-column: 1; }
+    .chapter-nav-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-sans); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .chapter-nav-title { font-family: var(--font-display); font-size: 1.18rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; color: var(--ink); }
+
+    .not-found { text-align: center; padding: 64px 20px; }
+    .not-found-mark { font-family: var(--font-display); font-size: 4.5rem; line-height: 1; color: var(--accent); margin-bottom: 12px; }
+    .not-found p { color: var(--muted); margin: 10px auto 26px; font-family: var(--font-display); font-size: 1.12rem; line-height: 1.6; max-width: 42ch; }
+
+    /* ===== LANDING ===== */
+    .landing-page { max-width: 1140px; margin: 0 auto; padding: 64px 40px 96px; }
+    .landing-hero { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: 56px; align-items: center; padding-bottom: 64px; }
+    .landing-hero-copy, .landing-hero-visual { min-width: 0; }
+    .landing-hero h1 { font-size: clamp(2.75rem, 4.8vw, 4rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.035em; margin-bottom: 22px; }
+    .landing-hero h1 em { font-style: normal; font-weight: 400; color: var(--ink); }
+    .landing-hero-subtitle { font-family: var(--font-display); font-size: 1.19rem; line-height: 1.65; color: var(--ink-soft); max-width: 46ch; margin-bottom: 28px; }
+    .landing-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .landing-cta .btn { padding: 13px 26px; font-size: 1rem; }
+    .landing-hero-meta { font-size: 0.8125rem; color: var(--muted); }
+
+    .landing-hero-visual { position: relative; display: flex; flex-direction: column; }
+    .landing-hero-visual .code-block { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 30px 60px -30px rgba(0, 0, 0, 0.45); }
+    .landing-hero-visual .code-pre { font-size: 0.79rem; }
+    .proof-state {
+      position: relative; z-index: 1; width: 236px; margin: -14px 16px 0 auto;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+      box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.16);
+      font-family: var(--font-mono); font-size: 0.7rem; line-height: 1.7; color: var(--ink-soft);
+    }
+    .proof-state-label {
+      display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px;
+    }
+    .proof-state .goal { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--line); color: var(--ink); font-weight: 600; }
+
+    .landing-contents { scroll-margin-top: calc(var(--header-h) + 24px); }
+    .contents-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; margin-bottom: 18px; }
+    .contents-head h2 { font-size: 1.9rem; letter-spacing: -0.02em; }
+    .contents-head p { font-size: 0.9375rem; color: var(--muted); }
+    .contents-list { list-style: none; border-bottom: 1px solid var(--line); }
+    .contents-row {
+      display: grid; grid-template-columns: 58px minmax(0, 1fr) 24px; align-items: center; gap: 18px;
+      padding: 22px 16px 22px 12px; border-top: 1px solid var(--line);
+      transition: background-color 0.2s ease, padding 0.25s var(--ease);
+    }
+    .contents-row:hover { background: var(--surface); padding-left: 20px; padding-right: 12px; }
+    .contents-num { font-family: var(--font-display); font-size: 2rem; font-weight: 500; color: var(--accent); line-height: 1; text-align: center; font-variant-numeric: lining-nums; }
+    .contents-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .contents-title { font-family: var(--font-display); font-size: 1.36rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; color: var(--ink); transition: color 0.18s ease; }
+    .contents-row:hover .contents-title { color: var(--accent-strong); }
+    .contents-desc { font-size: 0.9rem; line-height: 1.6; color: var(--muted); max-width: 64ch; }
+    .contents-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 4px; }
+    .difficulty {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent;
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.4;
+    }
+    .difficulty-beginner { background: #ffffff; border-color: #cfcfcf; color: #404040; }
+    .difficulty-intermediate { background: #ebebeb; border-color: #cfcfcf; color: #0a0a0a; }
+    .difficulty-advanced { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+    .contents-count { font-size: 0.75rem; color: var(--muted); }
+    .contents-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 4px; }
+    .chapter-card-tag { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); background: var(--paper-deep); border: 1px solid var(--line); padding: 2px 8px; border-radius: 999px; line-height: 1.4; }
+    .contents-arrow { color: var(--muted); transition: transform 0.2s var(--ease), color 0.2s ease; }
+    .contents-row:hover .contents-arrow { color: var(--accent); transform: translateX(3px); }
+
+    .landing-footnote { display: flex; align-items: center; gap: 10px; margin-top: 28px; font-size: 0.875rem; color: var(--muted); }
+    .landing-footnote a { color: var(--accent-strong); font-weight: 500; text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; }
+    .landing-footnote a:hover { text-decoration-color: var(--accent); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1220px) {
+      .app-layout { grid-template-columns: minmax(0, 1fr); }
+      .menu-toggle { display: inline-flex; }
+      .header-chapters { display: none; }
+      .app-main { grid-column: 1; }
+      .sidebar {
+        position: fixed; top: var(--header-h); left: 0; bottom: 0; z-index: 70;
+        width: min(320px, 86vw); height: auto;
+        transform: translateX(-102%); visibility: hidden;
+        transition: transform 0.32s var(--ease), visibility 0s linear 0.32s;
+        box-shadow: none;
+      }
+      .sidebar.open { transform: translateX(0); visibility: visible; transition: transform 0.32s var(--ease), visibility 0s; box-shadow: 18px 0 48px -20px rgba(0, 0, 0, 0.22); }
+      .sidebar-overlay { display: block; position: fixed; inset: var(--header-h) 0 0 0; z-index: 65; background: rgba(0, 0, 0, 0.4); animation: fadeIn 0.2s ease both; }
+    }
+    @media (max-width: 1080px) {
+      .landing-hero { gap: 40px; }
+      .landing-hero h1 { font-size: clamp(2.5rem, 5vw, 3.4rem); }
+    }
+    @media (max-width: 920px) {
+      .landing-page { padding: 44px 28px 80px; }
+      .landing-hero { grid-template-columns: 1fr; gap: 36px; padding-bottom: 48px; }
+      .landing-hero-subtitle { max-width: 54ch; }
+      .landing-hero-visual { max-width: 560px; }
+      .chapter-page { padding: 40px 28px 80px; }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 0 16px; gap: 12px; }
+      .logo { font-size: 1.25rem; gap: 8px; }
+      .logo-mark { width: 28px; height: 28px; font-size: 1.1rem; }
+      .landing-page { padding: 32px 18px 64px; }
+      .landing-hero h1 { margin-bottom: 16px; }
+      .landing-hero-subtitle { font-size: 1.08rem; margin-bottom: 22px; }
+      .landing-cta .btn { padding: 12px 22px; }
+      .landing-hero-visual .code-pre { font-size: 0.72rem; padding: 14px; }
+      .proof-state { width: auto; margin: 12px 0 0; }
+      .contents-head h2 { font-size: 1.6rem; }
+      .contents-row { grid-template-columns: 38px minmax(0, 1fr) 18px; gap: 12px; padding: 18px 4px; }
+      .contents-row:hover { padding-left: 4px; padding-right: 4px; }
+      .contents-num { font-size: 1.5rem; }
+      .contents-title { font-size: 1.18rem; }
+      .contents-desc { font-size: 0.85rem; }
+      .contents-tags { margin-left: 0; }
+      .chapter-page { padding: 28px 18px 64px; }
+      .chapter-header { column-gap: 16px; padding-bottom: 24px; margin-bottom: 32px; }
+      .chapter-numeral { font-size: 2.9rem; padding-top: 4px; }
+      .chapter-header h1 { font-size: 2rem; }
+      .chapter-summary { font-size: 0.98rem; }
+      .section + .section { margin-top: 44px; }
+      .section > h2 { font-size: 1.34rem; }
+      .content-paragraph { font-size: 1.075rem; line-height: 1.68; }
+      .content-list li { font-size: 1.03rem; }
+      .milestone { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; padding: 14px 0; }
+      .milestone-year { font-size: 1.02rem; }
+      .content-table thead th { padding: 10px 12px; }
+      .content-table tbody th, .content-table tbody td { padding: 10px 12px; font-size: 0.82rem; }
+      .exercise-question { padding: 18px 16px; }
+      .practice-problem { padding: 18px 16px; }
+      .question-prompt { font-size: 1.06rem; gap: 10px; }
+      .question-opt, .step-opt { padding: 10px 11px; gap: 10px; font-size: 0.85rem; }
+      .step-options { padding-left: 11px; }
+      .step-prompt { font-size: 1.02rem; }
+      .code-pre { font-size: 0.76rem; padding: 14px 14px 16px; }
+      .glossary-body { padding: 2px 16px 18px 18px; }
+      .glossary-pre { font-size: 0.74rem; padding: 12px 14px; }
+      .chapter-nav { grid-template-columns: 1fr; margin-top: 44px; }
+      .chapter-nav-link.next { grid-column: 1; }
+      .export-card { padding: 26px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *:before, *:after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
@@ -283,7 +625,7 @@
 
     // ===== SVG ICONS =====
     const Icon = ({ name, size = 16, className = '' }) => {
-      const svgProps = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', className }
+      const svgProps = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', className, 'aria-hidden': 'true' }
       switch (name) {
         case 'menu': return <svg {...svgProps}><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         case 'x': return <svg {...svgProps}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -297,14 +639,71 @@
         case 'x-circle': return <svg {...svgProps}><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
         case 'rotate': return <svg {...svgProps}><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         case 'download': return <svg {...svgProps}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        case 'home': return <svg {...svgProps}><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+        case 'arrow-right': return <svg {...svgProps}><line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/></svg>
+        case 'arrow-left': return <svg {...svgProps}><line x1="20" y1="12" x2="4" y2="12"/><polyline points="10 6 4 12 10 18"/></svg>
         default: return null
       }
+    }
+
+    // ===== TEXT HELPERS =====
+    // Turns `inline code` into chips and **bold** into strong text.
+    function inlineText(text) {
+      if (text == null) return null
+      const parts = String(text).split(/(`[^`]+`|\*\*[^*]+\*\*)/g)
+      return parts.map((part, i) => {
+        if (part.length > 2 && part.startsWith('`') && part.endsWith('`')) {
+          return <code key={i} className="inline-code">{part.slice(1, -1)}</code>
+        }
+        if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) {
+          return <strong key={i} className="inline-strong">{part.slice(2, -2)}</strong>
+        }
+        return part
+      })
+    }
+
+    const LEAN_KEYWORDS = /^(?:example|theorem|lemma|def|abbrev|by|with|fun|have|show|from|where|match|if|then|else|do|let|in|open|import|namespace|end|structure|inductive|class|instance|calc|at|return|mutual|private|protected|noncomputable)$/
+    const LEAN_TACTICS = /^(?:intro|intros|apply|exact|rw|simp|induction|by_contra|by_cases|push_neg|rfl|ring|omega|use|decide|cases|constructor|refine|assumption|contradiction|exists|congrArg|unfold|specialize|revert|clear|rename_i|repeat|first|try|done|ext|funext|nlinarith|linarith|positivity|norm_num)$/
+
+    // Lightweight Lean syntax tinting for the tutorial's short snippets.
+    function highlightLeanLine(line) {
+      const commentIdx = line.indexOf('--')
+      const codePart = commentIdx >= 0 ? line.slice(0, commentIdx) : line
+      const commentPart = commentIdx >= 0 ? line.slice(commentIdx) : ''
+      const nodes = []
+      const re = /(\s+|[A-Za-z_][A-Za-z0-9_']*|\d+|:=|→|←|↔|·|.)/g
+      let m
+      let key = 0
+      while ((m = re.exec(codePart)) !== null) {
+        const tok = m[0]
+        let cls = ''
+        if (tok === 'sorry') cls = 'tok-sorry'
+        else if (LEAN_KEYWORDS.test(tok)) cls = 'tok-kw'
+        else if (LEAN_TACTICS.test(tok)) cls = 'tok-tactic'
+        nodes.push(cls ? <span key={key++} className={cls}>{tok}</span> : tok)
+      }
+      if (commentPart) nodes.push(<span key="c" className="tok-comment">{commentPart}</span>)
+      return nodes
+    }
+
+    function CodeText({ code }) {
+      const lines = String(code).split('\n')
+      return (
+        <>
+          {lines.map((line, i) => (
+            <React.Fragment key={i}>
+              {i > 0 ? '\n' : ''}
+              {highlightLeanLine(line)}
+            </React.Fragment>
+          ))}
+        </>
+      )
     }
 
     // ===== DATA =====
     const chaptersData = [
       {
-        id: 'introduction', number: 0, title: 'Introduction to Lean 4', tacticTags: ['overview', 'setup', 'basics'],
+        id: 'introduction', number: 0, title: 'Introduction to Lean 4', tacticTags: ['overview', 'why lean', 'MATH 2012'],
         sections: [
           {
             id: 'what-is-lean', title: 'What is Lean 4?', kind: 'explanation',
@@ -312,6 +711,59 @@
               { type: 'paragraph', text: 'Lean 4 is an open-source programming language and proof assistant that combines functional programming with formal verification. It allows you to write verified software and mathematical proofs that are mechanically checked for correctness.' },
               { type: 'paragraph', text: 'Unlike traditional programming languages, Lean 4 has a powerful type system that can express complex properties. If your code type-checks, it\'s guaranteed to satisfy those properties. This makes it invaluable for critical systems where correctness matters.' },
               { type: 'paragraph', text: 'Lean 4 represents a major evolution from Lean 3, with significant improvements in performance, metaprogramming capabilities, and language design. It\'s rapidly becoming the premier tool for formal verification and proof engineering.' }
+            ]
+          },
+          {
+            id: 'why-lean-now', title: 'Why Lean Matters Now', kind: 'explanation',
+            content: [
+              { type: 'paragraph', text: 'Mathematics has always depended on proof, but a proof written on paper is only as reliable as its reader. A proof assistant changes that: it turns a proof into a formal object that a small, trusted program — the kernel — checks step by step. Over the last few years, Lean 4 has become the leading system for doing this at research scale.' },
+              { type: 'milestones', items: [
+                { year: '2022', title: 'Liquid Tensor Experiment', text: 'Kevin Buzzard, Peter Scholze and the Lean community complete the formal verification of a major theorem from Scholze\'s work on condensed mathematics, proving that research-level mathematics can be checked line by line by a machine.' },
+                { year: '2023', title: 'Sphere eversion and the h-principle', text: 'Floris van Doorn, Patrick Massot and Oliver Nash formalize the h-principle and the theorem that a sphere can be turned inside out without creasing — a landmark in formal differential topology.' },
+                { year: '2023', title: 'Polynomial Freiman–Ruzsa conjecture', text: 'Gowers, Green, Manners and Tao prove a famous conjecture in additive combinatorics. Within three weeks, Terence Tao, Yaël Dillies and about 25 volunteers formalize the entire proof in Lean 4.' },
+                { year: '2024', title: 'AlphaProof reaches silver-medal level', text: 'Google DeepMind\'s AlphaProof solves three problems from the 2024 International Mathematical Olympiad — including the hardest one — by finding Lean 4 proofs. Together with AlphaGeometry 2 it reaches silver-medal standard.' },
+                { year: '2026', title: 'Fermat\'s Last Theorem, machine-checked', text: 'Anthropic announces the first complete, computer-checked Lean proof of Fermat\'s Last Theorem: about 13 million lines and 29,500 intermediate theorems, built on Mathlib, Imperial College\'s FLT project and flt-regular, and checked by independent kernels.' },
+                { year: '2026', title: 'The Riemann Hypothesis verified in Lean', text: 'Levent Alpöge releases a 17-million-line Lean proof of the Riemann Hypothesis, depending only on Mathlib. After the community checks the library with independent kernels, the Lean FRO and the Mathlib Initiative certify the statement and its proof.' }
+              ] },
+              { type: 'paragraph', text: 'Two things follow from this timeline. First, formal verification is becoming part of how new mathematics is checked, communicated and trusted — especially as AI systems begin to produce arguments at research scale. Second, the field is still young and open: Mathlib, Lean\'s library of formalized mathematics, lists roughly 143,000 definitions and 299,000 theorems contributed by 772 people (December 2026). There is room for new contributors, including undergraduates.' }
+            ]
+          },
+          {
+            id: 'why-learn-lean', title: 'Why Students Should Learn Lean', kind: 'explanation',
+            content: [
+              { type: 'paragraph', text: 'For a mathematics student, Lean is both a demanding teacher and a practical skill. It gives you a machine that checks your reasoning instantly — and it prepares you for a research world in which formal proofs and AI systems increasingly work together.' },
+              { type: 'list', items: [
+                '**Immediate, specific feedback.** A proof assistant checks every step as you write it. Instead of waiting for a marked assignment to learn which step was unjustified, you see exactly what is missing and what still has to be proved.',
+                '**Precision about logic.** Lean forces you to be explicit about quantifiers, assumptions, and the difference between a statement and its converse. The slips it catches are the same ones that cost marks in MATH 2012.',
+                '**Definitions you can actually use.** Sets, relations, functions, induction and limits stop being things to memorise. You manipulate them directly and discover what each definition does — and does not — say.',
+                '**Ready for AI-era mathematics.** AI systems now produce Lean proofs at research scale. Mathematicians who can read, write and audit formal proofs will be the ones who guide and verify them.',
+                '**Skills that transfer.** Lean 4 is also a programming language. The habits it builds — precise specification, structured reasoning, formal verification — are valued in software, hardware, cryptography and graduate study.'
+              ] },
+              { type: 'paragraph', text: 'No programming experience is assumed. If you can already write a direct proof or an induction proof, you have the mathematics; this tutorial supplies the Lean.' }
+            ]
+          },
+          {
+            id: 'lean-and-math-2012', title: 'Lean and MATH 2012', kind: 'explanation',
+            content: [
+              { type: 'paragraph', text: 'MATH 2012 — Fundamental Concepts of Mathematics — is where many students first meet mathematics as a deductive science: the language of sets and the techniques of mathematical proof. These two themes are also the natural starting point for Lean, because every set-theoretic definition and every proof strategy has a precise counterpart in the proof assistant.' },
+              { type: 'table', headers: ['MATH 2012 topic', 'How it appears in Lean', 'Tactics you practise here'], rows: [
+                ['Sets and membership', '`Set α`, `x ∈ A`, subsets `A ⊆ B`', '`intro`, `exact`'],
+                ['Set operations', '`A ∪ B`, `A ∩ B`, `A \\ B`, complements', '`rw`, `simp`'],
+                ['Quantifiers and negation', '`∀ x, P x`, `∃ x, P x`, negating a quantified statement', '`push_neg`, `by_cases`'],
+                ['Direct proof', 'Goal `P → Q` becomes `intro h`, then `exact` or `apply`', '`intro`, `exact`, `apply`'],
+                ['Proof by cases', '`by_cases h : P` splits the goal into two cases', '`by_cases`'],
+                ['Proof by contradiction', '`by_contra h` assumes `¬P` and asks you to derive `False`', '`by_contra`, `exact`, `apply`'],
+                ['Proof by induction', '`induction n with` creates the base case and inductive step', '`induction`, `rfl`, `simp`'],
+                ['Working with equalities', 'Rewriting a goal or hypothesis using a known equality', '`rw`, `rfl`']
+              ] },
+              { type: 'paragraph', text: 'The overlap is not a coincidence: the course and Lean are both about the same question — what makes a mathematical argument valid. Studying them side by side gives you two views of every topic: the proof you write in your notes, and the formal proof the machine checks.' },
+              { type: 'list', items: [
+                '**A proof checker for your own ideas.** Before writing up an assignment, test whether each step really follows from the previous ones.',
+                '**Faster mastery of definitions.** Lean never lets you wave past a definition; you have to unfold it and use it, which is the quickest way to understand set-theoretic ideas such as membership, subsets and set operations.',
+                '**Exam-level precision.** Unused hypotheses, hidden quantifiers and reversed implications are exactly what Lean rejects — and exactly what markers penalise.',
+                '**A solid base for later courses.** The language of sets and the habits of rigorous proof return in every later mathematics course; practising them in Lean makes the ideas concrete.'
+              ] },
+              { type: 'paragraph', text: '**How to start.** Work through the proof chapters of this tutorial — Direct Proof, Rewrite Tactics, Mathematical Induction and Proof by Contradiction — and notice how each tactic matches a proof technique from MATH 2012. Then try the free Natural Number Game or the online Lean playground at `live.lean-lang.org`. Both run in a browser, so you can begin today without installing anything.' }
             ]
           },
           {
@@ -334,11 +786,13 @@
           },
           {
             id: 'intro-quiz', title: 'Check Your Understanding', kind: 'exercise',
-            intro: [{ type: 'paragraph', text: 'Test your understanding of Lean 4 basics with these questions.' }],
+            intro: [{ type: 'paragraph', text: 'Test your understanding of Lean 4 basics, why it matters today, and how it connects to MATH 2012.' }],
             questions: [
               { prompt: 'What is Lean 4 primarily used for?', options: [{ text: 'Web development only', correct: false }, { text: 'Functional programming and formal verification', correct: true }, { text: 'Machine learning', correct: false }, { text: 'Database management', correct: false }], explanation: 'Lean 4 is designed for functional programming combined with formal verification, allowing you to write code that is mechanically proven correct.' },
               { prompt: 'What are tactics in Lean 4?', options: [{ text: 'Commands for proving theorems', correct: true }, { text: 'Variable declarations', correct: false }, { text: 'Comments in the code', correct: false }, { text: 'Import statements', correct: false }], explanation: 'Tactics are commands that guide the proof assistant, allowing you to construct formal proofs step by step through interactive manipulation of the proof state.' },
-              { prompt: 'What does the `by` keyword indicate in Lean?', options: [{ text: 'Start of a tactic-based proof', correct: true }, { text: 'End of a theorem', correct: false }, { text: 'A variable definition', correct: false }, { text: 'A type annotation', correct: false }], explanation: 'The `by` keyword marks the beginning of a tactic-based proof, where subsequent tactics will be used to construct the formal proof.' }
+              { prompt: 'What does the `by` keyword indicate in Lean?', options: [{ text: 'Start of a tactic-based proof', correct: true }, { text: 'End of a theorem', correct: false }, { text: 'A variable definition', correct: false }, { text: 'A type annotation', correct: false }], explanation: 'The `by` keyword marks the beginning of a tactic-based proof, where subsequent tactics will be used to construct the formal proof.' },
+              { prompt: 'Which famous theorem received its first complete, computer-checked Lean proof in September 2026?', options: [{ text: 'The Four Color Theorem', correct: false }, { text: 'Fermat\'s Last Theorem', correct: true }, { text: 'The Fundamental Theorem of Calculus', correct: false }, { text: 'The Pythagorean Theorem', correct: false }], explanation: 'In September 2026, Anthropic announced the first complete, computer-checked Lean proof of Fermat\'s Last Theorem: about 13 million lines of Lean built on Mathlib and the Imperial College FLT project, and verified by independent kernels.' },
+              { prompt: 'Which proof technique from MATH 2012 corresponds to Lean\'s `by_contra` tactic?', options: [{ text: 'Direct proof', correct: false }, { text: 'Proof by induction', correct: false }, { text: 'Proof by contradiction', correct: true }, { text: 'Proof by cases', correct: false }], explanation: '`by_contra h` assumes the negation of the goal (`h : ¬P`) and asks you to derive `False` — exactly the structure of a proof by contradiction.' }
             ]
           }
         ]
@@ -653,7 +1107,7 @@ theorem ex : ∃ n : Nat, n > 0 := by
 
     // ===== CHAPTER METADATA FOR LANDING PAGE =====
     const chapterDescriptions = {
-      'introduction': 'Get started with Lean 4 basics. Learn what Lean 4 is, understand proofs as code, and write your first proof.',
+      'introduction': 'Why Lean matters now, why students should learn it, and how it connects to MATH 2012 — then write and check your first proof.',
       'direct-proof': 'Master the fundamentals of direct proof. Learn essential tactics like intro, apply, and exact.',
       'rewrite-tactics': 'Transform your goals using the powerful rw (rewrite) tactic and simplification strategies.',
       'induction': 'Prove properties of natural numbers using mathematical induction, a classic proof technique.',
@@ -697,16 +1151,12 @@ theorem ex : ∃ n : Nat, n > 0 := by
     }
 
     function useRouter() { return useContext(RouterContext) }
-    function useLocation() {
-      const { path, section } = useRouter()
-      return { pathname: path, hash: section ? '#' + section : '' }
-    }
 
     function NavLink({ to, children, className }) {
       const { path } = useRouter()
       const isActive = path === to.replace(/^\//, '')
       const cls = typeof className === 'function' ? className({ isActive }) : className
-      return <a href={'#/' + to.replace(/^\//, '')} className={cls || (isActive ? 'active' : '')}>{children}</a>
+      return <a href={'#/' + to.replace(/^\//, '')} className={cls || (isActive ? 'active' : '')} aria-current={isActive ? 'page' : undefined}>{children}</a>
     }
 
     // ===== QUIZ CONTEXT =====
@@ -765,36 +1215,88 @@ theorem ex : ∃ n : Nat, n > 0 := by
     // ===== CODEBLOCK COMPONENT =====
     function CodeBlock({ code, title }) {
       const [copied, setCopied] = useState(false)
-      const handleCopy = () => {
-        navigator.clipboard.writeText(code).then(() => {
-          setCopied(true)
-          setTimeout(() => setCopied(false), 2000)
-        })
+      const timer = useRef(null)
+      useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+
+      const markCopied = () => {
+        setCopied(true)
+        if (timer.current) clearTimeout(timer.current)
+        timer.current = setTimeout(() => setCopied(false), 1800)
       }
+
+      const handleCopy = () => {
+        const fallback = () => {
+          try {
+            const ta = document.createElement('textarea')
+            ta.value = code; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta)
+            markCopied()
+          } catch (err) { /* clipboard unavailable */ }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(markCopied).catch(fallback)
+        } else {
+          fallback()
+        }
+      }
+
       return (
         <div className="code-block">
-          {title && (
-            <div className="code-block-header">
-              <span className="code-block-lang">Lean 4</span>
-              <span className="code-block-title">{title}</span>
-              <button className="code-copy-btn" onClick={handleCopy} aria-label="Copy code">
-                <Icon name={copied ? 'check' : 'copy'} size={14} />
-                {copied ? 'Copied' : 'Copy'}
-              </button>
-            </div>
-          )}
-          <pre className="code-pre"><code>{code}</code></pre>
+          <div className="code-block-header">
+            <span className="code-block-lang">Lean 4</span>
+            {title && <span className="code-block-title">{title}</span>}
+            <button type="button" className={'code-copy-btn' + (copied ? ' copied' : '')} onClick={handleCopy} aria-label={copied ? 'Code copied' : 'Copy code'}>
+              <Icon name={copied ? 'check' : 'copy'} size={13} />
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+          <pre className="code-pre"><code><CodeText code={code} /></code></pre>
         </div>
       )
     }
 
     // ===== CONTENTBLOCK COMPONENT =====
     function ContentBlock({ block }) {
-      if (block.type === 'paragraph') return <p className="content-paragraph">{block.text}</p>
+      if (block.type === 'paragraph') return <p className="content-paragraph">{inlineText(block.text)}</p>
       if (block.type === 'theorem') return (
         <div className="content-theorem">
-          <div className="theorem-label">{block.name}</div>
-          <CodeBlock code={block.code} />
+          <CodeBlock code={block.code} title={block.name} />
+        </div>
+      )
+      if (block.type === 'list') return (
+        <ul className="content-list">
+          {block.items.map((item, i) => <li key={i}>{inlineText(item)}</li>)}
+        </ul>
+      )
+      if (block.type === 'milestones') return (
+        <ol className="milestone-list">
+          {block.items.map((m, i) => (
+            <li key={i} className="milestone">
+              <span className="milestone-year">{m.year}</span>
+              <div>
+                <h3 className="milestone-title">{inlineText(m.title)}</h3>
+                <p className="milestone-text">{inlineText(m.text)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )
+      if (block.type === 'table') return (
+        <div className="content-table-wrap">
+          <table className="content-table">
+            <thead>
+              <tr>{block.headers.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, r) => (
+                <tr key={r}>
+                  {row.map((cell, c) => c === 0
+                    ? <th key={c} scope="row">{inlineText(cell)}</th>
+                    : <td key={c}>{inlineText(cell)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )
       return null
@@ -831,39 +1333,50 @@ theorem ex : ∃ n : Nat, n > 0 := by
 
       return (
         <div className="exercise-block">
-          {section.questions.map((q, qIdx) => (
-            <div key={qIdx} className="exercise-question">
-              <p className="question-prompt"><span className="question-num">Q{qIdx + 1}</span>{q.prompt}</p>
-              <div className="question-options">
-                {q.options.map((opt, oIdx) => {
-                  const isSelected = selected[qIdx] === oIdx
-                  const isRevealedNow = revealed[qIdx]
-                  let cls = 'question-opt'
-                  if (isSelected && !isRevealedNow) cls += ' selected'
-                  if (isRevealedNow && opt.correct) cls += ' correct'
-                  if (isRevealedNow && isSelected && !opt.correct) cls += ' wrong'
-                  return (
-                    <button key={oIdx} className={cls} onClick={() => handleSelect(qIdx, oIdx)} disabled={isRevealedNow}>
-                      <span className="opt-letter">{String.fromCharCode(65 + oIdx)}</span>
-                      <span className="opt-text">{opt.text}</span>
-                      {isRevealedNow && opt.correct && <Icon name="check-circle" size={16} className="opt-icon icon-ok" />}
-                      {isRevealedNow && isSelected && !opt.correct && <Icon name="x-circle" size={16} className="opt-icon icon-no" />}
-                    </button>
-                  )
-                })}
-              </div>
-              {!revealed[qIdx] && selected[qIdx] !== undefined && (
-                <button className="reveal-btn" onClick={() => handleReveal(qIdx)}>
-                  <Icon name="chevron-down" size={14} /> Check Answer
-                </button>
-              )}
-              {revealed[qIdx] && (
-                <div className={'explanation ' + (selected[qIdx] !== undefined && q.options[selected[qIdx]].correct ? 'ok' : 'no')}>
-                  {q.explanation}
+          {section.questions.map((q, qIdx) => {
+            const isRevealedNow = !!revealed[qIdx]
+            const sel = selected[qIdx]
+            const isCorrect = isRevealedNow && sel !== undefined && q.options[sel].correct
+            return (
+              <div key={qIdx} className="exercise-question">
+                <p className="question-prompt">
+                  <span className="question-num" aria-hidden="true">Q{qIdx + 1}</span>
+                  <span>{inlineText(q.prompt)}</span>
+                </p>
+                <div className="question-options" role="group" aria-label={'Answer choices for question ' + (qIdx + 1)}>
+                  {q.options.map((opt, oIdx) => {
+                    const isSelected = sel === oIdx
+                    let cls = 'question-opt'
+                    if (isSelected && !isRevealedNow) cls += ' selected'
+                    if (isRevealedNow && opt.correct) cls += ' correct'
+                    if (isRevealedNow && isSelected && !opt.correct) cls += ' wrong'
+                    return (
+                      <button type="button" key={oIdx} className={cls} onClick={() => handleSelect(qIdx, oIdx)} disabled={isRevealedNow} aria-pressed={isRevealedNow ? undefined : isSelected}>
+                        <span className="opt-letter" aria-hidden="true">{String.fromCharCode(65 + oIdx)}</span>
+                        <span className="opt-text">{inlineText(opt.text)}</span>
+                        {isRevealedNow && opt.correct && <Icon name="check-circle" size={17} className="opt-icon icon-ok" />}
+                        {isRevealedNow && isSelected && !opt.correct && <Icon name="x-circle" size={17} className="opt-icon icon-no" />}
+                      </button>
+                    )
+                  })}
                 </div>
-              )}
-            </div>
-          ))}
+                {!isRevealedNow && sel !== undefined && (
+                  <button type="button" className="reveal-btn" onClick={() => handleReveal(qIdx)}>
+                    <Icon name="check" size={14} /> Check answer
+                  </button>
+                )}
+                {isRevealedNow && (
+                  <div className={'explanation ' + (isCorrect ? 'ok' : 'no')} role="status" aria-live="polite">
+                    <div className="feedback-status">
+                      <Icon name={isCorrect ? 'check-circle' : 'x-circle'} size={14} />
+                      {isCorrect ? 'Correct' : 'Not quite'}
+                    </div>
+                    <p className="feedback-body">{inlineText(q.explanation)}</p>
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </div>
       )
     }
@@ -886,18 +1399,20 @@ theorem ex : ∃ n : Nat, n > 0 := by
 
       return (
         <div className="practice-problem">
-          <p className="practice-desc">{problem.description}</p>
-          <div className="practice-start-code"><CodeBlock code={problem.code} /></div>
+          <p className="practice-desc">{inlineText(problem.description)}</p>
+          <div className="practice-start-code"><CodeBlock code={problem.code} title="Proof to complete" /></div>
           {problem.steps.map((step, sIdx) => {
-            const isRevealedNow = revealed[sIdx]
+            const isRevealedNow = !!revealed[sIdx]
             const choice = selected[sIdx]
-            const isCorrect = isRevealedNow && step.options[choice]?.correct
+            const chosenOption = choice !== undefined ? step.options[choice] : null
+            const correctOption = step.options.find(o => o.correct)
+            const isCorrect = isRevealedNow && chosenOption && chosenOption.correct
             const isVisible = sIdx <= currentStep || allRevealed
             return (
-              <div key={sIdx} className={'practice-step ' + (isVisible ? 'visible' : 'locked')}>
+              <div key={sIdx} className={'practice-step ' + (isVisible ? 'visible' : 'locked')} aria-hidden={!isVisible}>
                 <div className="practice-step-header">
                   <span className="step-badge">Line {sIdx + 1}</span>
-                  <span className="step-prompt">{step.prompt}</span>
+                  <span className="step-prompt">{inlineText(step.prompt)}</span>
                 </div>
                 {isVisible && (
                   <div className="step-options">
@@ -907,21 +1422,29 @@ theorem ex : ∃ n : Nat, n > 0 := by
                       if (isRevealedNow && opt.correct) cls += ' correct'
                       if (isRevealedNow && choice === oIdx && !opt.correct) cls += ' wrong'
                       return (
-                        <button key={oIdx} className={cls} onClick={() => handleSelect(sIdx, oIdx)} disabled={isRevealedNow}>
-                          <span className="step-letter">{String.fromCharCode(65 + oIdx)}</span>
+                        <button type="button" key={oIdx} className={cls} onClick={() => handleSelect(sIdx, oIdx)} disabled={isRevealedNow} aria-pressed={isRevealedNow ? undefined : choice === oIdx}>
+                          <span className="step-letter" aria-hidden="true">{String.fromCharCode(65 + oIdx)}</span>
                           <code className="step-code">{opt.text}</code>
-                          {isRevealedNow && opt.correct && <Icon name="check-circle" size={14} className="opt-icon icon-ok" />}
-                          {isRevealedNow && choice === oIdx && !opt.correct && <Icon name="x-circle" size={14} className="opt-icon icon-no" />}
+                          {isRevealedNow && opt.correct && <Icon name="check-circle" size={16} className="opt-icon icon-ok" />}
+                          {isRevealedNow && choice === oIdx && !opt.correct && <Icon name="x-circle" size={16} className="opt-icon icon-no" />}
                         </button>
                       )
                     })}
                     {!isRevealedNow && choice !== undefined && (
-                      <button className="step-check-btn" onClick={() => handleCheck(sIdx)}>
-                        Check & Continue <Icon name="chevron-down" size={14} />
+                      <button type="button" className="step-check-btn" onClick={() => handleCheck(sIdx)}>
+                        Check &amp; continue <Icon name="arrow-right" size={14} />
                       </button>
                     )}
                     {isRevealedNow && (
-                      <div className={'step-feedback ' + (isCorrect ? 'ok' : 'no')}>{step.options[choice].text}</div>
+                      <div className={'step-feedback ' + (isCorrect ? 'ok' : 'no')} role="status" aria-live="polite">
+                        <div className="feedback-status">
+                          <Icon name={isCorrect ? 'check-circle' : 'x-circle'} size={14} />
+                          {isCorrect ? 'Correct' : 'Not quite'}
+                        </div>
+                        {isCorrect
+                          ? <p className="feedback-body">Line {sIdx + 1} is <code className="inline-code">{chosenOption.text}</code>.</p>
+                          : <p className="feedback-body">The right answer for line {sIdx + 1} is <code className="inline-code">{correctOption.text}</code>.</p>}
+                      </div>
                     )}
                   </div>
                 )}
@@ -930,13 +1453,16 @@ theorem ex : ∃ n : Nat, n > 0 := by
           })}
           {allRevealed && (
             <div className="practice-complete">
-              <button className="btn btn-ghost" onClick={() => setShowSolution(!showSolution)}>
-                <Icon name="chevron-down" size={14} /> {showSolution ? 'Hide' : 'Show'} Full Solution
-              </button>
-              {showSolution && <div className="practice-solution"><CodeBlock code={problem.fullCode} /></div>}
-              <button className="btn btn-ghost" onClick={handleReset}>
-                <Icon name="rotate" size={14} /> Try Again
-              </button>
+              <span className="complete-note"><Icon name="check-circle" size={16} /> Problem complete</span>
+              <div className="practice-actions">
+                <button type="button" className="btn btn-ghost" onClick={() => setShowSolution(!showSolution)}>
+                  <Icon name={showSolution ? 'chevron-up' : 'chevron-down'} size={14} /> {showSolution ? 'Hide full solution' : 'Show full solution'}
+                </button>
+                <button type="button" className="btn btn-ghost" onClick={handleReset}>
+                  <Icon name="rotate" size={14} /> Try again
+                </button>
+              </div>
+              {showSolution && <div className="practice-solution"><CodeBlock code={problem.fullCode} title="Full solution" /></div>}
             </div>
           )}
         </div>
@@ -949,12 +1475,21 @@ theorem ex : ∃ n : Nat, n > 0 := by
       const problems = section.problems
       return (
         <div className="practice-block">
-          <div className="practice-tabs">
+          <div className="practice-tabs" role="tablist" aria-label="Practice problems">
             {problems.map((p, i) => (
-              <button key={p.id} className={'practice-tab ' + (i === activeTab ? 'active' : '')} onClick={() => setActiveTab(i)}>{p.title}</button>
+              <button
+                type="button" key={p.id} role="tab" id={'practice-tab-' + p.id}
+                aria-selected={i === activeTab} aria-controls={'practice-panel-' + p.id}
+                className={'practice-tab ' + (i === activeTab ? 'active' : '')}
+                onClick={() => setActiveTab(i)}
+              >{p.title}</button>
             ))}
           </div>
-          {problems.map((p, i) => i === activeTab ? <PracticeProblem key={p.id} problem={p} /> : null)}
+          {problems.map((p, i) => i === activeTab ? (
+            <div key={p.id} role="tabpanel" id={'practice-panel-' + p.id} aria-labelledby={'practice-tab-' + p.id}>
+              <PracticeProblem problem={p} />
+            </div>
+          ) : null)}
         </div>
       )
     }
@@ -963,55 +1498,115 @@ theorem ex : ∃ n : Nat, n > 0 := by
     function GlossaryPanel() {
       const [search, setSearch] = useState('')
       const [expanded, setExpanded] = useState({})
-      const filtered = glossaryData.filter(e => e.term.toLowerCase().includes(search.toLowerCase()) || e.definition.toLowerCase().includes(search.toLowerCase()))
+      const query = search.trim().toLowerCase()
+      const filtered = glossaryData.filter(e => e.term.toLowerCase().includes(query) || e.definition.toLowerCase().includes(query))
       const toggle = (term) => setExpanded(prev => ({ ...prev, [term]: !prev[term] }))
       return (
         <div className="glossary-panel">
           <div className="glossary-search">
-            <Icon name="search" size={14} />
-            <input type="text" placeholder="Search tactics..." value={search} onChange={e => setSearch(e.target.value)} />
+            <Icon name="search" size={16} />
+            <input type="search" placeholder="Search tactics and definitions" aria-label="Search the glossary" value={search} onChange={e => setSearch(e.target.value)} />
+            <span className="glossary-count" aria-live="polite">{filtered.length} of {glossaryData.length}</span>
           </div>
-          <div className="glossary-list">
-            {filtered.map(entry => (
-              <div key={entry.term} className="glossary-entry">
-                <button className="glossary-term" onClick={() => toggle(entry.term)}>
-                  {expanded[entry.term] ? <Icon name="chevron-up" size={14} /> : <Icon name="chevron-down" size={14} />}
-                  <code>{entry.term}</code>
-                </button>
-                {expanded[entry.term] && (
-                  <div className="glossary-body">
-                    <p className="glossary-def">{entry.definition}</p>
-                    {entry.example && (
-                      <div className="glossary-example">
-                        <div className="glossary-example-label">Example</div>
-                        <pre className="glossary-pre"><code>{entry.example}</code></pre>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          {filtered.length === 0 ? (
+            <div className="glossary-empty">
+              <p>No tactics match “{search.trim()}”.</p>
+              <span>Try a tactic name like <code className="inline-code">rw</code> or a word like “contradiction”.</span>
+              <div><button type="button" className="btn btn-ghost" onClick={() => setSearch('')}>Clear search</button></div>
+            </div>
+          ) : (
+            <div className="glossary-list">
+              {filtered.map(entry => (
+                <div key={entry.term} className="glossary-entry">
+                  <button type="button" className="glossary-term" onClick={() => toggle(entry.term)} aria-expanded={!!expanded[entry.term]}>
+                    <code>{entry.term}</code>
+                    <Icon name="chevron-down" size={15} className="glossary-chev" />
+                  </button>
+                  {expanded[entry.term] && (
+                    <div className="glossary-body">
+                      <p className="glossary-def">{inlineText(entry.definition)}</p>
+                      {entry.example && (
+                        <div className="glossary-example">
+                          <div className="glossary-example-label">Example</div>
+                          <pre className="glossary-pre"><code><CodeText code={entry.example} /></code></pre>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )
     }
 
     // ===== LANDINGPAGE COMPONENT =====
+    const HERO_PROOF = `example (p q r : Prop) (hpq : p → q) (hqr : q → r) : p → r := by
+  intro hp
+  apply hqr
+  exact hpq hp`
+
     function LandingPage() {
+      const scrollToContents = () => {
+        const el = document.getElementById('contents')
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
       return (
         <div className="landing-page">
-          <div className="landing-hero">
-            <h1>LeanProof Tutorial</h1>
-            <p className="landing-hero-subtitle">
-              Master Lean 4 theorem proving through interactive tutorials, hands-on exercises, and AI-assisted learning.
-              Build verified software and mathematical proofs with confidence.
-            </p>
-            <div className="landing-cta">
-              <a href="#/introduction" className="btn btn-primary">
-                <Icon name="book" size={16} /> Start Learning
-              </a>
+          <section className="landing-hero">
+            <div className="landing-hero-copy">
+              <h1>Learn Lean 4,<br /><em>proof by proof.</em></h1>
+              <p className="landing-hero-subtitle">
+                Master Lean 4 theorem proving through interactive tutorials, hands-on exercises, and AI-assisted learning. Build verified software and mathematical proofs with confidence.
+              </p>
+              <div className="landing-cta">
+                <a href="#/introduction" className="btn btn-primary"><Icon name="book" size={17} /> Start Learning</a>
+                <button type="button" className="btn btn-ghost" onClick={scrollToContents}>Browse chapters <Icon name="chevron-down" size={15} /></button>
+              </div>
+              <p className="landing-hero-meta">{chaptersData.length} chapters · quizzes and guided proofs · runs in your browser</p>
             </div>
-          </div>
+            <div className="landing-hero-visual">
+              <CodeBlock code={HERO_PROOF} title="Your first proof" />
+              <div className="proof-state" role="group" aria-label="Initial proof state">
+                <span className="proof-state-label">Proof state</span>
+                <div>p q r : Prop</div>
+                <div>hpq : p → q</div>
+                <div>hqr : q → r</div>
+                <div className="goal">⊢ p → r</div>
+              </div>
+            </div>
+          </section>
+
+          <section className="landing-contents" id="contents" aria-labelledby="contents-title">
+            <div className="contents-head">
+              <h2 id="contents-title">Course contents</h2>
+              <p>Six chapters, from what Lean is to AI-assisted proofs.</p>
+            </div>
+            <ol className="contents-list">
+              {chaptersData.map(chapter => {
+                const difficulty = chapterDifficulties[chapter.id] || 'beginner'
+                return (
+                  <li key={chapter.id}>
+                    <a href={'#/' + chapter.id} className="contents-row">
+                      <span className="contents-num" aria-hidden="true">{chapter.number}</span>
+                      <span className="contents-body">
+                        <span className="contents-title">{chapter.title}</span>
+                        <span className="contents-desc">{chapterDescriptions[chapter.id]}</span>
+                        <span className="contents-meta">
+                          <span className={'difficulty difficulty-' + difficulty}>{difficulty}</span>
+                          <span className="contents-count">{chapter.sections.length} sections</span>
+                          <span className="contents-tags">{chapter.tacticTags.map(t => <code key={t} className="chapter-card-tag">{t}</code>)}</span>
+                        </span>
+                      </span>
+                      <Icon name="arrow-right" size={18} className="contents-arrow" />
+                    </a>
+                  </li>
+                )
+              })}
+            </ol>
+            <p className="landing-footnote"><Icon name="book" size={15} /> Keep the <a href="#/glossary">Tactic Glossary</a> handy while you work through the chapters.</p>
+          </section>
         </div>
       )
     }
@@ -1020,10 +1615,14 @@ theorem ex : ∃ n : Nat, n > 0 := by
     function GlossaryPage() {
       return (
         <div className="chapter-page">
-          <div className="chapter-header">
-            <div className="chapter-number">Reference</div>
-            <h1>Tactic Glossary</h1>
-          </div>
+          <header className="chapter-header">
+            <div className="chapter-numeral" aria-hidden="true">§</div>
+            <div>
+              <h1>Tactic Glossary</h1>
+              <p className="chapter-summary">Every tactic used in the tutorial, with a plain-language definition and a worked Lean example.</p>
+              <div className="chapter-tags"><span className="chapter-meta">{glossaryData.length} tactics with examples</span></div>
+            </div>
+          </header>
           <div className="chapter-content"><GlossaryPanel /></div>
         </div>
       )
@@ -1045,7 +1644,7 @@ theorem ex : ∃ n : Nat, n > 0 := by
           <div className="export-card">
             <h3>Export Your Quiz Answers</h3>
             <p className="export-description">You have answered <strong>{answers.length}</strong> question{answers.length !== 1 ? 's' : ''} across all chapters. Export your answers to submit for review.</p>
-            <button className="btn btn-primary export-btn" onClick={handleExport} disabled={answers.length === 0}>
+            <button type="button" className="btn btn-primary export-btn" onClick={handleExport} disabled={answers.length === 0}>
               <Icon name="download" size={16} /> Export Answers
             </button>
             {answers.length === 0 && <p className="export-hint">Complete some quiz questions to enable export</p>}
@@ -1054,28 +1653,64 @@ theorem ex : ∃ n : Nat, n > 0 := by
       )
     }
 
+    // ===== CHAPTER NAV =====
+    function ChapterNav({ prev, next }) {
+      return (
+        <nav className="chapter-nav" aria-label="Chapter navigation">
+          {prev && (
+            <a href={'#/' + prev.id} className="chapter-nav-link prev">
+              <span className="chapter-nav-label"><Icon name="arrow-left" size={13} /> Previous</span>
+              <span className="chapter-nav-title">{prev.title}</span>
+            </a>
+          )}
+          {next && (
+            <a href={'#/' + next.id} className="chapter-nav-link next">
+              <span className="chapter-nav-label">Next <Icon name="arrow-right" size={13} /></span>
+              <span className="chapter-nav-title">{next.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+
     // ===== CHAPTERPAGE COMPONENT =====
     function ChapterPage() {
       const { path } = useRouter()
-      const chapter = chaptersData.find(ch => ch.id === path)
+      const chapterIndex = chaptersData.findIndex(ch => ch.id === path)
+      const chapter = chapterIndex >= 0 ? chaptersData[chapterIndex] : null
 
       if (!chapter) {
         return (
           <div className="chapter-page">
-            <p>Chapter not found. <a href="#/introduction">Go to Introduction</a></p>
+            <div className="not-found">
+              <div className="not-found-mark" aria-hidden="true">∅</div>
+              <h1>Chapter not found</h1>
+              <p>That page isn’t part of the tutorial. Pick up from the beginning or open the course contents.</p>
+              <a href="#/home" className="btn btn-primary">Back to Home</a>
+            </div>
           </div>
         )
       }
 
+      const prev = chapterIndex > 0 ? chaptersData[chapterIndex - 1] : { id: 'home', title: 'Home' }
+      const next = chapterIndex < chaptersData.length - 1 ? chaptersData[chapterIndex + 1] : { id: 'glossary', title: 'Tactic Glossary' }
+      const isLast = chapterIndex === chaptersData.length - 1
+      const difficulty = chapterDifficulties[chapter.id]
+
       return (
         <div className="chapter-page">
-          <div className="chapter-header">
-            <div className="chapter-number">Chapter {chapter.number}</div>
-            <h1>{chapter.title}</h1>
-            <div className="chapter-tags">
-              {chapter.tacticTags.map(tag => <code key={tag} className="chapter-tag">{tag}</code>)}
+          <header className="chapter-header">
+            <div className="chapter-numeral" aria-hidden="true">{chapter.number}</div>
+            <div>
+              <h1><span className="sr-only">Chapter {chapter.number}: </span>{chapter.title}</h1>
+              <p className="chapter-summary">{chapterDescriptions[chapter.id]}</p>
+              <div className="chapter-tags">
+                {chapter.tacticTags.map(tag => <code key={tag} className="chapter-tag">{tag}</code>)}
+                {difficulty && <span className={'difficulty difficulty-' + difficulty}>{difficulty}</span>}
+                <span className="chapter-meta">{chapter.sections.length} sections</span>
+              </div>
             </div>
-          </div>
+          </header>
           <div className="chapter-content">
             {chapter.sections.map(section => (
               <section key={section.id} id={section.id} className="section">
@@ -1096,7 +1731,8 @@ theorem ex : ∃ n : Nat, n > 0 := by
                 <div className="section-divider" />
               </section>
             ))}
-            <ExportAnswers />
+            {isLast && <ExportAnswers />}
+            <ChapterNav prev={prev} next={next} />
           </div>
         </div>
       )
@@ -1105,73 +1741,159 @@ theorem ex : ∃ n : Nat, n > 0 := by
     // ===== APPLAYOUT COMPONENT =====
     function AppLayout() {
       const [sidebarOpen, setSidebarOpen] = useState(false)
-      const { path, section: hashSection, navigate } = useRouter()
+      const { path, section: hashSection } = useRouter()
+      const [activeSection, setActiveSection] = useState(hashSection || '')
+      const chapter = chaptersData.find(ch => ch.id === path)
 
+      // Close the drawer whenever the route changes
+      useEffect(() => { setSidebarOpen(false) }, [path, hashSection])
+
+      // Escape closes the drawer; lock page scroll while it is open
+      useEffect(() => {
+        if (!sidebarOpen) return
+        const onKey = (e) => { if (e.key === 'Escape') setSidebarOpen(false) }
+        window.addEventListener('keydown', onKey)
+        const prevOverflow = document.body.style.overflow
+        document.body.style.overflow = 'hidden'
+        return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prevOverflow }
+      }, [sidebarOpen])
+
+      // Route changes: jump to the requested section (or the top) and update the title
       useEffect(() => {
         if (hashSection) {
-          setTimeout(() => {
-            document.getElementById(hashSection)?.scrollIntoView({ behavior: 'smooth' })
-          }, 100)
+          setActiveSection(hashSection)
+          let cancelled = false
+          const target = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) + 28
+          const go = (behavior) => {
+            if (cancelled) return
+            const el = document.getElementById(hashSection)
+            if (!el) return
+            const delta = Math.abs(el.getBoundingClientRect().top - target)
+            if (behavior === 'auto' || delta > 24) el.scrollIntoView({ behavior, block: 'start' })
+          }
+          const timer = setTimeout(() => go('smooth'), 80)
+          // Fonts can reflow the page after the first scroll; re-align once they are ready.
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => { if (!cancelled) setTimeout(() => go('auto'), 480) })
+          }
+          return () => { cancelled = true; clearTimeout(timer) }
         }
+        window.scrollTo(0, 0)
+        setActiveSection(chapter ? chapter.sections[0].id : '')
       }, [path, hashSection])
 
-      // Close sidebar on route change
-      useEffect(() => { setSidebarOpen(false) }, [path])
+      useEffect(() => {
+        let title = 'LeanProof — Interactive Lean 4 Proof Tutorial'
+        if (path === 'glossary') title = 'Tactic Glossary — LeanProof'
+        else if (chapter) title = chapter.title + ' — LeanProof'
+        else if (path !== 'home') title = 'Chapter not found — LeanProof'
+        document.title = title
+      }, [path])
+
+      // Reading position: keep the sidebar highlight in sync with the visible section
+      useEffect(() => {
+        if (!chapter) return
+        let raf = 0
+        const update = () => {
+          cancelAnimationFrame(raf)
+          raf = requestAnimationFrame(() => {
+            const els = chapter.sections.map(s => document.getElementById(s.id)).filter(Boolean)
+            if (!els.length) return
+            const line = Math.max(200, window.innerHeight * 0.28)
+            let current = els[0].id
+            for (const el of els) {
+              if (el.getBoundingClientRect().top <= line) current = el.id
+              else break
+            }
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = els[els.length - 1].id
+            setActiveSection(current)
+          })
+        }
+        update()
+        window.addEventListener('scroll', update, { passive: true })
+        window.addEventListener('resize', update)
+        return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
+      }, [path])
+
+      const skipToContent = (e) => {
+        e.preventDefault()
+        const el = document.getElementById('main-content')
+        if (el) el.focus({ preventScroll: true })
+      }
 
       return (
         <div className="app-layout">
+          <a href="#main-content" className="skip-link" onClick={skipToContent}>Skip to content</a>
           <header className="app-header">
             <div className="header-inner">
               <div className="header-left">
-                <button className="menu-toggle" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Toggle navigation">
+                <button
+                  type="button" className="menu-toggle"
+                  onClick={() => setSidebarOpen(v => !v)}
+                  aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+                  aria-expanded={sidebarOpen} aria-controls="sidebar"
+                >
                   {sidebarOpen ? <Icon name="x" size={20} /> : <Icon name="menu" size={20} />}
                 </button>
-                <a href="#/home" className="logo">LeanProof</a>
+                <a href="#/home" className="logo" aria-label="LeanProof home">
+                  <span className="logo-mark" aria-hidden="true">∃</span>
+                  <span>LeanProof</span>
+                </a>
               </div>
-              <nav className="header-chapters">
-                <NavLink to="home">
-                  <Icon name="menu" size={14} /> Home
-                </NavLink>
+              <nav className="header-chapters" aria-label="Chapters">
+                <NavLink to="home"><Icon name="home" size={14} /> Home</NavLink>
                 {chaptersData.map(ch => (
                   <NavLink key={ch.id} to={ch.id}>{ch.number}. {ch.title}</NavLink>
                 ))}
-                <NavLink to="glossary">
-                  <Icon name="book" size={14} /> Glossary
-                </NavLink>
+                <NavLink to="glossary"><Icon name="book" size={14} /> Glossary</NavLink>
               </nav>
             </div>
           </header>
 
-          {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
+          {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
 
-          <aside className={'sidebar' + (sidebarOpen ? ' open' : '')}>
+          <aside id="sidebar" className={'sidebar' + (sidebarOpen ? ' open' : '')} aria-label="Course contents">
             <div className="sidebar-inner">
-              <div className="sidebar-chapter">
-                <a href="#/home" className={'sidebar-chapter-title' + (path === 'home' ? ' current' : '')}>Home</a>
-              </div>
-              {chaptersData.map(chapter => (
-                <div key={chapter.id} className="sidebar-chapter">
-                  <div className="sidebar-chapter-title">{chapter.number}. {chapter.title}</div>
-                  {chapter.sections.map(sec => (
-                    <a
-                      key={sec.id}
-                      href={'#/' + chapter.id + '#' + sec.id}
-                      className={'sidebar-section' + (path === chapter.id && hashSection === sec.id ? ' current' : '')}
-                    >
-                      {sec.kind === 'exercise' && <span className="sidebar-q-dot" />}
-                      {sec.title}
-                    </a>
-                  ))}
+              <div className="sidebar-heading">Contents</div>
+              <a href="#/home" className={'sidebar-home' + (path === 'home' ? ' current' : '')} aria-current={path === 'home' ? 'page' : undefined}>
+                <Icon name="home" size={14} /> Home
+              </a>
+              {chaptersData.map(ch => (
+                <div key={ch.id} className="sidebar-chapter">
+                  <a href={'#/' + ch.id} className={'sidebar-chapter-title' + (path === ch.id ? ' current' : '')}>
+                    <span className="sidebar-num">{ch.number}</span>
+                    <span>{ch.title}</span>
+                  </a>
+                  <div className="sidebar-sections">
+                    {ch.sections.map(sec => {
+                      const isCurrent = path === ch.id && activeSection === sec.id
+                      return (
+                        <a
+                          key={sec.id}
+                          href={'#/' + ch.id + '#' + sec.id}
+                          className={'sidebar-section' + (isCurrent ? ' current' : '')}
+                          aria-current={isCurrent ? 'location' : undefined}
+                        >
+                          {sec.kind === 'exercise' && <span className="sidebar-q-dot" aria-hidden="true" />}
+                          {sec.title}
+                        </a>
+                      )
+                    })}
+                  </div>
                 </div>
               ))}
-              <div className="sidebar-chapter">
-                <a href="#/glossary" className="sidebar-chapter-title">Tactic Glossary</a>
+              <div className="sidebar-glossary-wrap">
+                <a href="#/glossary" className={'sidebar-glossary-link' + (path === 'glossary' ? ' current' : '')} aria-current={path === 'glossary' ? 'page' : undefined}>
+                  <Icon name="book" size={15} /> Tactic Glossary
+                </a>
               </div>
             </div>
           </aside>
 
-          <main className="app-main">
-            {path === 'home' ? <LandingPage /> : path === 'glossary' ? <GlossaryPage /> : <ChapterPage />}
+          <main className="app-main" id="main-content" tabIndex={-1}>
+            <div key={path} className="route-view">
+              {path === 'home' ? <LandingPage /> : path === 'glossary' ? <GlossaryPage /> : <ChapterPage />}
+            </div>
           </main>
         </div>
       )
